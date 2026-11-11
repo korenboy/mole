@@ -1,0 +1,23 @@
+{
+  "01": {
+    "en": ["Pass the phone.", "Keep the secret."],
+    "he": ["מעבירים את הטלפון.", "שומרים על הסוד."]
+  },
+  "02": {
+    "en": ["Everyone sees the word.", "One player doesn't."],
+    "he": ["כולם רואים את המילה.", "שחקן אחד לא."]
+  },
+  "03": {
+    "en": ["Ask. Bluff.", "Watch every answer."],
+    "he": ["שואלים. מבלפים.", "מקשיבים לכל תשובה."]
+  },
+  "04": { "en": ["Vote out", "your suspect."], "he": ["מצביעים", "על החשוד שלכם."] },
+  "05": {
+    "en": ["Caught? One last guess", "can still win it."],
+    "he": ["נתפסתם? ניחוש אחרון", "עוד יכול לנצח."]
+  },
+  "06": {
+    "en": ["Scores, stats and", "your own words."],
+    "he": ["ניקוד, סטטיסטיקות", "והמילים שלכם."]
+  }
+}

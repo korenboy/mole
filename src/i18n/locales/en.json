@@ -1,0 +1,311 @@
+{
+  "common": {
+    "appName": "Mole",
+    "back": "Back",
+    "close": "Close",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "ok": "OK",
+    "next": "Next",
+    "skip": "Skip",
+    "done": "Done",
+    "delete": "Delete",
+    "add": "Add",
+    "retry": "Try again",
+    "continue": "Continue",
+    "player": "Player {{n}}",
+    "off": "Off",
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min",
+    "spies_one": "{{count}} mole",
+    "spies_other": "{{count}} moles",
+    "players_one": "{{count}} player",
+    "players_other": "{{count}} players"
+  },
+  "onboarding": {
+    "language": {
+      "title": "Choose your language",
+      "subtitle": "You can change it later in Settings.",
+      "continue": "Continue",
+      "switching": "Switching direction…",
+      "restartTitle": "Please restart the app",
+      "restartMessage": "Close Mole completely and open it again to finish switching the language."
+    },
+    "tutorial": {
+      "next": "Next",
+      "skip": "Skip",
+      "done": "Let's play",
+      "slideOf": "Slide {{current}} of {{total}}"
+    }
+  },
+  "howto": {
+    "title": "How to play",
+    "slides": {
+      "roles": {
+        "title": "One of you is the mole",
+        "body": "Everyone gets the same secret word, except the mole. The mole only knows the category, and has to blend in."
+      },
+      "pass": {
+        "title": "Pass the phone",
+        "body": "When it's your turn, hold the button to see your card. Memorize it, hide it, and pass the phone on. Never peek at someone else's card."
+      },
+      "ask": {
+        "title": "Ask questions",
+        "body": "Take turns asking each other questions about the word. Be vague enough to fool the mole, but clear enough to prove you know it."
+      },
+      "vote": {
+        "title": "Vote and score",
+        "body": "Vote for who you think the mole is. A caught mole gets one last chance to guess the word and steal the win. Points are tallied after every round."
+      }
+    }
+  },
+  "home": {
+    "tagline": "Find the mole among you",
+    "newGame": "New game",
+    "howTo": "How to play",
+    "stats": "Stats",
+    "settings": "Settings"
+  },
+  "setup": {
+    "title": "New game",
+    "players": {
+      "title": "Players",
+      "count": "Number of players",
+      "nameLabel": "Name of player {{n}}",
+      "errorEmpty": "Enter a name",
+      "errorDuplicate": "Names must be different",
+      "saved": "Recent names",
+      "savedHint": "Tap to add. Press and hold to remove."
+    },
+    "removeName": {
+      "title": "Remove saved name?",
+      "message": "\"{{name}}\" will no longer appear in your recent names."
+    },
+    "spies": {
+      "title": "Moles",
+      "auto": "Auto",
+      "manual": "Manual",
+      "random": "Random",
+      "autoValue": "{{spies}} for {{players}}",
+      "autoHint": "Chosen automatically by the number of players.",
+      "manualCount": "Number of moles",
+      "randomHint": "Surprise! There might even be no mole at all."
+    },
+    "categories": {
+      "title": "Categories",
+      "selectAll": "Select all",
+      "selectNone": "None",
+      "custom": "My words ({{count}})",
+      "manageCustom": "Manage my words"
+    },
+    "difficulty": {
+      "title": "Difficulty",
+      "easy": "Easy",
+      "medium": "Medium",
+      "hard": "Hard",
+      "mixed": "Mixed"
+    },
+    "timer": {
+      "title": "Discussion timer",
+      "off": "Off"
+    },
+    "start": "Start game",
+    "reasonNoCategories": "Pick at least one category.",
+    "reasonNames": "Fix the player names first."
+  },
+  "customWords": {
+    "title": "My words",
+    "subtitle": "Words for {{language}}. They are only used when \"My words\" is selected.",
+    "languageName": {
+      "he": "Hebrew",
+      "en": "English"
+    },
+    "placeholder": "Add a word or phrase",
+    "add": "Add",
+    "empty": "No words yet. Add your own secret words above.",
+    "errorDuplicate": "That word is already on your list.",
+    "errorEmpty": "Type a word first.",
+    "errorTooLong": "Keep it under 40 characters.",
+    "count_one": "{{count}} word",
+    "count_other": "{{count}} words"
+  },
+  "reveal": {
+    "passTo": "Pass the phone to",
+    "progress": "{{current}} / {{total}}",
+    "holdToReveal": "Hold to reveal",
+    "imPlayer": "I'm {{name}}",
+    "holdHint": "Nobody else should look at the screen.",
+    "tapToReveal": "Tap to reveal",
+    "classified": "CLASSIFIED",
+    "caseNumber": "Case No. {{n}}",
+    "wordLabel": "The word",
+    "category": "Category: {{category}}",
+    "stamp": "TOP SECRET",
+    "moleTitle": "You are the MOLE",
+    "moleBody": "You have no word. Listen closely, blend in, and try to figure it out.",
+    "moleCategoryHint": "Everyone else has a secret word.",
+    "hideAndPass": "Hide & pass",
+    "obscured": "The card was hidden while the app was in the background.",
+    "obscuredAction": "Hold to show it again",
+    "starting": "Everyone has seen their card."
+  },
+  "discussion": {
+    "title": "Discussion",
+    "startsFirst": "{{name}} asks the first question",
+    "tip": "Ask each other about the word. Don't make it too obvious!",
+    "start": "Start timer",
+    "pause": "Pause",
+    "resume": "Resume",
+    "timeUp": "Time's up!",
+    "startVote": "Start vote",
+    "timerOff": "No timer. Vote whenever you're ready."
+  },
+  "vote": {
+    "title": "Who is the mole?",
+    "subtitle": "Discuss, then pick the player the group chose.",
+    "nobody": "Nobody / skip",
+    "confirmPlayerTitle": "Vote for {{name}}?",
+    "confirmPlayerMessage": "This can't be undone.",
+    "confirmNobodyTitle": "Skip the vote?",
+    "confirmNobodyMessage": "The group is not accusing anyone.",
+    "confirm": "Confirm vote"
+  },
+  "result": {
+    "title": "The truth",
+    "moleWas_one": "The mole was",
+    "moleWas_other": "The moles were",
+    "noMole": "There was no mole this round!",
+    "wordWas": "The word was",
+    "category": "Category: {{category}}",
+    "caught": "{{name}} was caught!",
+    "caughtSub": "The mole gets one last chance to steal the win by guessing the word.",
+    "lastChance": "Last chance",
+    "scoreboard": "Scoreboard"
+  },
+  "lastChance": {
+    "title": "Last chance",
+    "passTo": "Pass the phone to {{name}}",
+    "passSub": "You were caught. Guess the word to steal the win.",
+    "ready": "I'm {{name}}",
+    "pickWord": "Which word was it?",
+    "typeInstead": "Type the word instead",
+    "optionsInstead": "Pick from the list instead",
+    "placeholder": "Type your guess",
+    "submit": "Submit guess",
+    "correct": "Correct!",
+    "wrong": "Wrong guess",
+    "continue": "Continue"
+  },
+  "outcomes": {
+    "spy_escaped": {
+      "title": "The mole got away",
+      "body": "The group missed. Every mole gets a point."
+    },
+    "spy_caught_guessed": {
+      "title": "Caught, but stole the win!",
+      "body": "The mole guessed the word. The mole scores 2 points, a partner scores 1."
+    },
+    "spy_caught_failed": {
+      "title": "The mole is out",
+      "body": "The mole guessed wrong. Every other player gets a point."
+    },
+    "no_spy_correct": {
+      "title": "No mole, and you knew it!",
+      "body": "Everyone gets a point."
+    },
+    "no_spy_wrong": {
+      "title": "False accusation",
+      "body": "There was no mole. No points this round."
+    }
+  },
+  "scoreboard": {
+    "title": "Scoreboard",
+    "round": "Round {{n}}",
+    "roundPoints": "This round",
+    "total": "Total",
+    "gained": "+{{count}}",
+    "nextRound": "Next round",
+    "changeSettings": "Change settings",
+    "endGame": "End game",
+    "endTitle": "End the game?",
+    "endMessage": "The session scores will be cleared. All-time stats are kept.",
+    "changeTitle": "Change settings?",
+    "changeMessage": "This ends the current game and returns to setup."
+  },
+  "stats": {
+    "title": "Stats",
+    "empty": "No games played yet. Finish a round and your stats will show up here.",
+    "points": "Points",
+    "games": "Games",
+    "asMole": "As mole",
+    "asRegular": "As regular",
+    "wins": "{{wins}} / {{rounds}}",
+    "bestStreak": "Best streak",
+    "reset": "Reset stats",
+    "resetTitle": "Reset all stats?",
+    "resetMessage": "All-time stats for every player will be deleted.",
+    "resetConfirm": "Reset"
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "sound": "Sound effects",
+    "haptics": "Vibration feedback",
+    "analytics": "Share anonymous usage",
+    "analyticsDisclosure": "Anonymous usage stats and crash reports help us improve. No names or words are ever sent.",
+    "howTo": "How to play",
+    "customWords": "My words",
+    "privacy": "Privacy policy",
+    "support": "Contact support",
+    "supportSubject": "Mole Support (v{{version}})",
+    "rate": "Rate the app",
+    "about": "About",
+    "version": "Version {{version}} ({{build}})",
+    "madeBy": "Made by Koren Apps",
+    "reset": "Reset all data",
+    "resetTitle": "Reset all data?",
+    "resetMessage": "This deletes your stats, saved names, custom words and settings. This can't be undone.",
+    "resetConfirm": "Reset everything",
+    "diagnostics": "Diagnostics",
+    "restartTitle": "Restart needed",
+    "restartMessage": "The app will restart to switch the layout direction.",
+    "restartConfirm": "Restart",
+    "restartManual": "Please close the app completely and open it again to finish switching the language.",
+    "sectionGeneral": "General",
+    "sectionHelp": "Help & about",
+    "sectionData": "Data"
+  },
+  "errors": {
+    "title": "Something went wrong",
+    "message": "An unexpected error occurred. You can try again.",
+    "retry": "Try again",
+    "home": "Back to home",
+    "wordBankEmpty": "No words match your selection. Pick more categories or a different difficulty.",
+    "reloadFailed": "Couldn't restart the app. Please close it and open it again."
+  },
+  "a11y": {
+    "back": "Back",
+    "close": "Close",
+    "stepperMinus": "Decrease {{label}}",
+    "stepperPlus": "Increase {{label}}",
+    "stepperValue": "{{value}}",
+    "selected": "Selected",
+    "notSelected": "Not selected",
+    "revealHint": "Press and hold to reveal your card, or double tap if a screen reader is on.",
+    "hideHint": "Hides your card and moves on to the next player.",
+    "timerRemaining": "{{minutes}} minutes {{seconds}} seconds remaining",
+    "timerFinished": "Time is up",
+    "dot": "Slide {{current}} of {{total}}",
+    "logo": "Mole logo",
+    "medal": "Place {{place}}",
+    "removeWord": "Delete {{word}}",
+    "savedName": "Add saved name {{name}}",
+    "languageOption": "{{name}}",
+    "classifiedCard": "Your secret card",
+    "voteFor": "Vote for {{name}}",
+    "guessOption": "Guess {{word}}",
+    "newGameHint": "Opens game setup",
+    "progress": "Player {{current}} of {{total}}",
+    "dismissToast": "Dismiss message"
+  }
+}

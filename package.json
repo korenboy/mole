@@ -76,7 +76,8 @@
     ],
     "collectCoverageFrom": [
       "src/engine/**/*.ts",
-      "!src/engine/**/index.ts"
+      "!src/engine/**/index.ts",
+      "!src/engine/__tests__/**"
     ],
     "coverageThreshold": {
       "./src/engine/": {

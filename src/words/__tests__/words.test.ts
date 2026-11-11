@@ -19,7 +19,10 @@ function loadBank(lang: Lang): unknown {
 function fixture(lang: Lang): WordBank {
   const letters = 'אבגדהוזחטיכלמנסעפצקרשת';
   const heWord = (n: number): string =>
-    letters[n % 22] + letters[Math.floor(n / 22) % 22] + letters[Math.floor(n / 484) % 22] + 'א';
+    letters.charAt(n % 22) +
+    letters.charAt(Math.floor(n / 22) % 22) +
+    letters.charAt(Math.floor(n / 484) % 22) +
+    'א';
   let counter = 0;
   const list = (): string[] =>
     Array.from({ length: 25 }, () => {
@@ -85,20 +88,20 @@ describe('validateBank', () => {
 
   it('catches empty names', () => {
     const b = fixture('en');
-    b.categories[0].names.en = '  ';
+    b.categories[0]!.names.en = '  ';
     expect(errorsOf(b, 'en').join()).toMatch(/names\.en/);
   });
 
   it('catches too few words', () => {
     const b = fixture('en');
-    b.categories[0].words.easy.pop();
+    b.categories[0]!.words.easy.pop();
     expect(errorsOf(b, 'en').join()).toMatch(/only 24 words/);
   });
 
   it('catches empty and whitespace-padded words', () => {
     const b = fixture('en');
-    b.categories[0].words.easy[0] = '   ';
-    b.categories[0].words.easy[1] = ' Padded';
+    b.categories[0]!.words.easy[0] = '   ';
+    b.categories[0]!.words.easy[1] = ' Padded';
     const e = errorsOf(b, 'en').join('\n');
     expect(e).toMatch(/empty or whitespace-only/);
     expect(e).toMatch(/leading\/trailing whitespace/);
@@ -106,23 +109,23 @@ describe('validateBank', () => {
 
   it('catches duplicates across categories, normalized', () => {
     const b = fixture('en');
-    b.categories[0].words.easy[0] = 'Same Word';
-    b.categories[3].words.hard[2] = 'same   word';
+    b.categories[0]!.words.easy[0] = 'Same Word';
+    b.categories[3]!.words.hard[2] = 'same   word';
     expect(errorsOf(b, 'en').join()).toMatch(/duplicate/);
   });
 
   it('normalizes Hebrew final letters for duplicates', () => {
     expect(normalizeWord('שלום')).toBe(normalizeWord('שלומ'));
     const b = fixture('he');
-    b.categories[0].words.easy[0] = 'שלום';
-    b.categories[1].words.easy[0] = 'שלומ';
+    b.categories[0]!.words.easy[0] = 'שלום';
+    b.categories[1]!.words.easy[0] = 'שלומ';
     expect(errorsOf(b, 'he').join()).toMatch(/duplicate/);
   });
 
   it('catches too long and too many words', () => {
     const b = fixture('en');
-    b.categories[0].words.easy[0] = 'One Two Three Four';
-    b.categories[0].words.easy[1] = 'Supercalifragilisticexpialidocious';
+    b.categories[0]!.words.easy[0] = 'One Two Three Four';
+    b.categories[0]!.words.easy[1] = 'Supercalifragilisticexpialidocious';
     const e = errorsOf(b, 'en').join('\n');
     expect(e).toMatch(/more than 3 words/);
     expect(e).toMatch(/longer than 30/);
@@ -130,10 +133,10 @@ describe('validateBank', () => {
 
   it('warns (not errors) on near-duplicates in a category', () => {
     const b = fixture('en');
-    b.categories[0].words.easy[0] = 'Apple';
-    b.categories[0].words.easy[1] = 'Apples';
-    b.categories[0].words.easy[2] = 'Cookie';
-    b.categories[0].words.easy[3] = 'Cookia';
+    b.categories[0]!.words.easy[0] = 'Apple';
+    b.categories[0]!.words.easy[1] = 'Apples';
+    b.categories[0]!.words.easy[2] = 'Cookie';
+    b.categories[0]!.words.easy[3] = 'Cookia';
     const r = validateBank(b, 'en');
     expect(r.errors).toEqual([]);
     expect(r.warnings.length).toBe(2);
@@ -141,16 +144,16 @@ describe('validateBank', () => {
 
   it('catches stray characters in English', () => {
     const b = fixture('en');
-    b.categories[0].words.easy[0] = 'Hello שלום';
+    b.categories[0]!.words.easy[0] = 'Hello שלום';
     expect(errorsOf(b, 'en').join()).toMatch(/Hebrew characters/);
   });
 
   it('catches stray characters in Hebrew', () => {
     const b = fixture('he');
-    b.categories[0].words.easy[0] = 'abc';
-    b.categories[0].words.easy[1] = 'שלוםabc';
-    b.categories[0].words.easy[2] = 'שָלום';
-    b.categories[0].words.easy[3] = '123';
+    b.categories[0]!.words.easy[0] = 'abc';
+    b.categories[0]!.words.easy[1] = 'שלוםabc';
+    b.categories[0]!.words.easy[2] = 'שָלום';
+    b.categories[0]!.words.easy[3] = '123';
     const e = errorsOf(b, 'he').join('\n');
     expect(e).toMatch(/Latin letters/);
     expect(e).toMatch(/niqqud/);
@@ -159,10 +162,10 @@ describe('validateBank', () => {
 
   it('catches bidi, zero-width and control characters', () => {
     const b = fixture('en');
-    b.categories[0].words.easy[0] = 'Bidi‏word';
-    b.categories[0].words.easy[1] = 'Zero​width';
-    b.categories[0].words.easy[2] = 'Tab\tword';
-    b.categories[0].words.easy[3] = 'New\nline';
+    b.categories[0]!.words.easy[0] = 'Bidi‏word';
+    b.categories[0]!.words.easy[1] = 'Zero​width';
+    b.categories[0]!.words.easy[2] = 'Tab\tword';
+    b.categories[0]!.words.easy[3] = 'New\nline';
     const e = errorsOf(b, 'en').join('\n');
     expect(e).toMatch(/bidi/);
     expect(e).toMatch(/zero-width/);
@@ -171,7 +174,7 @@ describe('validateBank', () => {
 
   it('catches non-string words', () => {
     const b = fixture('en') as unknown as { categories: { words: { easy: unknown[] } }[] };
-    b.categories[0].words.easy[0] = 42;
+    b.categories[0]!.words.easy[0] = 42;
     expect(errorsOf(b, 'en').join()).toMatch(/not a string/);
   });
 

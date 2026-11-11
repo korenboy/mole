@@ -43,7 +43,7 @@
     "slides": {
       "roles": {
         "title": "One of you is the mole",
-        "body": "Everyone gets the same secret word, except the mole. The mole only knows the category, and has to blend in."
+        "body": "Everyone gets the same secret word, except the mole. The mole gets no word at all, and has to blend in without getting caught."
       },
       "pass": {
         "title": "Pass the phone",
@@ -131,7 +131,7 @@
   },
   "reveal": {
     "passTo": "Pass the phone to",
-    "progress": "{{current}} / {{total}}",
+    "progress": "{{current}} of {{total}}",
     "holdToReveal": "Hold to reveal",
     "imPlayer": "I'm {{name}}",
     "holdHint": "Nobody else should look at the screen.",
@@ -262,6 +262,9 @@
     "about": "About",
     "version": "Version {{version}} ({{build}})",
     "madeBy": "Made by Koren Apps",
+    "anonId": "Anonymous ID: {{id}}",
+    "anonIdCopied": "Copied",
+    "anonIdHint": "Tap to copy. Include it if you ask us to delete your analytics data.",
     "reset": "Reset all data",
     "resetTitle": "Reset all data?",
     "resetMessage": "This deletes your stats, saved names, custom words and settings. This can't be undone.",

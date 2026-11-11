@@ -22,7 +22,7 @@ Names typed into the game, custom words, contacts, photos, microphone or camera 
 The app shows no ads. We do not track you across other companies' apps or websites, we do not share data with advertisers or data brokers, and we do not sell data. Because of this the app does not show the App Tracking Transparency prompt.
 
 ### Your choices
-- **Analytics:** Settings → Analytics (on by default). Turning it off stops sending usage analytics.
+- **Analytics:** Settings → Share anonymous usage (on by default). Turning it off stops sending usage analytics.
 - **Crash reports:** Crash reports remain active even when the analytics toggle is off, because they are used only to find and fix crashes and contain no names or game content. They stay anonymous. If you want them off as well, contact us and we will help (for example by providing a build without crash reporting).
 - You can delete all local data from Settings → Reset, or by deleting the app. Because the data we hold is anonymous and not linked to you, we generally cannot look up or delete a particular person's events; email us your approximate usage period and the app's install ID (shown in Settings if available) and we will do our best to remove it.
 

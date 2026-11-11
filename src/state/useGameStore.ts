@@ -57,7 +57,8 @@ interface GameData {
 }
 
 interface GameActions {
-  startGame: (settings: GameSettings) => StartResult;
+  /** `rememberNames`: names to save for reuse (defaults to all; setup passes only typed names). */
+  startGame: (settings: GameSettings, opts?: { rememberNames?: string[] }) => StartResult;
   startNextRound: () => StartResult;
   revealCard: () => boolean;
   hideCard: () => void;
@@ -234,7 +235,7 @@ export const useGameStore = create<GameState>()((set, get) => {
   return {
     ...initialData,
 
-    startGame: (input) => {
+    startGame: (input, opts) => {
       const names = input.playerNames.map((n) => n.trim());
       if (
         names.length < MIN_PLAYERS ||
@@ -251,7 +252,7 @@ export const useGameStore = create<GameState>()((set, get) => {
         gameStartedAt: now,
       });
       if (!res.ok) return res;
-      usePlayersStore.getState().rememberNames(names);
+      usePlayersStore.getState().rememberNames(opts?.rememberNames ?? names);
       safe(() =>
         ev.gameStarted({
           players: names.length,

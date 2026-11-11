@@ -15,6 +15,7 @@ module.exports = defineConfig([
       'android/*',
       'coverage/*',
       'store/screenshots/*',
+      'expo-env.d.ts',
     ],
   },
   {

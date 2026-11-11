@@ -40,7 +40,7 @@ Mole is a pass-and-play party game for 3 to 12 friends. Everyone secretly sees t
 Be careful: if the mole is caught, they get one last chance to guess the secret word and steal the win!
 
 HOW A ROUND WORKS
-• Pass the phone around. Each player taps to privately reveal their card, then hides it.
+• Pass the phone around. Each player presses and holds to privately reveal their card, then hides it.
 • Take turns asking and answering questions about the word – without giving it away.
 • Start the optional discussion timer, then vote out your suspect.
 • If you caught the mole, they get one final guess. Right guess and the mole wins!
@@ -101,12 +101,12 @@ Mole is an offline, pass-and-play party game for 3–12 players sharing ONE phon
 
 How to test a full round in about one minute (3 players):
 1. Launch the app and complete the short onboarding (or tap Skip).
-2. Tap Play / New Game. Keep the default three players (names can be left as the defaults), leave the timer off, and tap Start.
-3. The phone is "passed" to each player: tap the card to reveal it, then tap Hide / Next. Two players see a word and its category; one player sees "You are the MOLE".
-4. After the last reveal the discussion screen appears. Tap Start Voting, then pick any player for each voter (or the shortcut shown on screen).
-5. If the mole is voted out they get a "last chance" word guess; the results screen then shows the scores. Stats are under the Stats tab.
+2. Tap "New game". Set the number of players to 3 (names can be left blank, defaults are used), leave the timer Off, and tap "Start game".
+3. The phone is "passed" to each player: press and hold the "Hold to reveal" button to reveal the card, then tap "Hide & pass". (With VoiceOver on, double-tap instead of holding.) Two players see a word and its category; one player sees "You are the MOLE".
+4. After the last reveal the discussion screen appears. Tap "Start vote", pick any player (or "Nobody / skip") and tap "Confirm vote".
+5. If the mole is voted out they get a "last chance" word guess; the results screen then shows the scores. Tap "Next round" for another round; Stats are on the Home screen.
 
-Settings: language (English/Hebrew – switching to Hebrew flips the layout right-to-left and asks to restart), sound, haptics, and an "Analytics" switch. The app uses anonymous analytics (PostHog) and crash reports (Sentry); no personal data, no tracking across apps/websites, and no advertising identifier. Analytics can be turned off in Settings > Analytics. The app does not use App Tracking Transparency because it does not track users.
+Settings: language (English/Hebrew – switching to Hebrew flips the layout right-to-left and asks to restart), sound, haptics, and a "Share anonymous usage" switch. The app uses anonymous analytics (PostHog) and crash reports (Sentry); no personal data, no tracking across apps/websites, and no advertising identifier. Analytics can be turned off in Settings > Share anonymous usage. The app does not use App Tracking Transparency because it does not track users.
 
 Encryption: the app uses no non-exempt encryption (ITSAppUsesNonExemptEncryption = false). Contact: korenapps.support@gmail.com
 ```

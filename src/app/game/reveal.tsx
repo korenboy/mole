@@ -49,7 +49,9 @@ function Progress({ index, total }: { index: number; total: number }) {
 const RevealedCard = memo(function RevealedCard({ onHide }: { onHide: () => void }) {
   const { t } = useTranslation();
   const round = useGameStore((s) => s.round);
-  const index = useGameStore((s) => s.revealIndex);
+  // Freeze the seat this card was mounted for: when hideCard() advances revealIndex the card
+  // must never re-render with the next player's role, even for a single frame.
+  const [index] = useState(() => useGameStore.getState().revealIndex);
   const language = useGameStore((s) => s.settings?.language) ?? 'en';
   const { block } = useTapGuard(400);
   const [armed, setArmed] = useState(false);

@@ -44,6 +44,11 @@ function ButtonBase({
     if (analyticsId) ev.buttonPressed({ button: analyticsId, screen: screenForPathname(pathname) });
     onPress();
   };
+  // Layout keys (flex, alignSelf, width, margins) must apply to the outer Pressable so the
+  // button can size itself inside rows; everything else styles the inner surface.
+  const flat = StyleSheet.flatten(style) ?? {};
+  const { flex, flexGrow, flexShrink, flexBasis, alignSelf, width, ...surface } = flat;
+  const outer: ViewStyle = { flex, flexGrow, flexShrink, flexBasis, alignSelf, width };
   const textColor =
     variant === 'primary' || variant === 'danger'
       ? 'onAccent'
@@ -52,6 +57,7 @@ function ButtonBase({
         : 'text';
   return (
     <Pressable
+      style={outer}
       onPress={handle}
       disabled={disabled}
       onPressIn={() => {
@@ -80,7 +86,7 @@ function ButtonBase({
             pressed && variant === 'secondary' && { backgroundColor: colors.raised },
             disabled && styles.disabled,
             anim,
-            style,
+            surface,
           ]}
         >
           {icon}

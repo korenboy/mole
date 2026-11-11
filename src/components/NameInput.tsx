@@ -40,6 +40,9 @@ function NameInputBase({
           placeholderTextColor={colors.muted}
           maxLength={20}
           autoCorrect={false}
+          autoComplete="off"
+          textContentType="none"
+          spellCheck={false}
           autoCapitalize="words"
           returnKeyType="next"
           onSubmitEditing={onSubmitEditing}

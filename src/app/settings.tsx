@@ -1,13 +1,14 @@
 import { useState } from 'react';
-import { Linking, StyleSheet, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import * as Application from 'expo-application';
+import * as Clipboard from 'expo-clipboard';
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import * as StoreReview from 'expo-store-review';
 import * as WebBrowser from 'expo-web-browser';
 import { useTranslation } from 'react-i18next';
 
-import { ev, ScreenBoundary, type ButtonId } from '@/analytics';
+import { ev, getAnonymousId, ScreenBoundary, type ButtonId } from '@/analytics';
 import {
   AppText,
   Card,
@@ -18,6 +19,7 @@ import {
   SectionTitle,
   SegmentedControl,
   SwitchRow,
+  useToast,
 } from '@/components';
 import { LANGUAGE_NATIVE_NAME } from '@/config/languages';
 import { PRIVACY_URL, supportMailto } from '@/config/links';
@@ -38,6 +40,8 @@ export default function Settings() {
   const [pendingLang, setPendingLang] = useState<Lang | null>(null);
   const [manualRestart, setManualRestart] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [showToast, toast] = useToast();
+  const anonId = getAnonymousId();
 
   const version = Application.nativeApplicationVersion ?? Constants.expoConfig?.version ?? '1.0.0';
   const build = Application.nativeBuildVersion ?? '1';
@@ -58,6 +62,16 @@ export default function Settings() {
     if (result === 'manual-restart-needed') {
       ev.errorShown({ screen: 'settings', code: 'reload_failed' });
       setManualRestart(true);
+    }
+  };
+
+  const copyAnonId = async () => {
+    if (!anonId) return;
+    try {
+      await Clipboard.setStringAsync(anonId);
+      showToast(t('settings.anonIdCopied'));
+    } catch {
+      // ignore
     }
   };
 
@@ -197,6 +211,19 @@ export default function Settings() {
           <AppText variant="caption" center>
             {t('settings.madeBy')}
           </AppText>
+          {anonId ? (
+            <Pressable
+              onPress={() => void copyAnonId()}
+              accessibilityRole="button"
+              accessibilityLabel={t('settings.anonId', { id: anonId.slice(0, 8) })}
+              accessibilityHint={t('settings.anonIdHint')}
+              hitSlop={8}
+            >
+              <AppText variant="caption" center>
+                {t('settings.anonId', { id: anonId.slice(0, 8) })}
+              </AppText>
+            </Pressable>
+          ) : null}
         </View>
 
         <ConfirmDialog
@@ -230,6 +257,7 @@ export default function Settings() {
             resetAllData();
           }}
         />
+        {toast}
       </Screen>
     </ScreenBoundary>
   );

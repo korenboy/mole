@@ -83,6 +83,9 @@ export default function LastChance() {
                 placeholderTextColor={colors.muted}
                 autoFocus
                 autoCorrect={false}
+                autoComplete="off"
+                textContentType="none"
+                spellCheck={false}
                 maxLength={40}
                 returnKeyType="done"
                 keyboardAppearance="dark"

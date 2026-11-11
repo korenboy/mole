@@ -60,6 +60,9 @@ export default function CustomWords() {
             maxLength={MAX_CUSTOM_WORD_LENGTH}
             returnKeyType="done"
             autoCorrect={false}
+            autoComplete="off"
+            textContentType="none"
+            spellCheck={false}
             keyboardAppearance="dark"
             selectionColor={colors.amber}
             accessibilityLabel={t('customWords.placeholder')}

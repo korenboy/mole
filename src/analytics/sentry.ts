@@ -155,6 +155,8 @@ export function addNavigationBreadcrumb(pathname: string): void {
 
 /** Wrap the root component with Sentry (touch-event tracing, app start). */
 export function wrapRootComponent<C extends React.ComponentType<never>>(component: C): C {
+  // Without a DSN Sentry is never initialised; wrapping would only log a warning.
+  if (!process.env.EXPO_PUBLIC_SENTRY_DSN) return component;
   try {
     return Sentry.wrap(component as never) as unknown as C;
   } catch {

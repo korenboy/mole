@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { EVENT_SCHEMA, type EventName, type EventProps } from './events';
 import { loadDiagnostics } from './diagnostics';
 import { initSentry } from './sentry';
-import { initTracking, track } from './track';
+import { getAnonId, initTracking, track } from './track';
 
 type CamelCase<S extends string> = S extends `${infer H}_${infer T}`
   ? `${H}${Capitalize<CamelCase<T>>}`
@@ -52,6 +52,11 @@ export function initMonitoring(): Promise<void> {
     }
   })();
   return initPromise;
+}
+
+/** Anonymous analytics install id (random UUID), or null before tracking init. */
+export function getAnonymousId(): string | null {
+  return getAnonId();
 }
 
 export {

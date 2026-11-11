@@ -150,7 +150,10 @@ export default function Setup() {
         timerMinutes: setup.timerMinutes,
         language,
       };
-      const res = useGameStore.getState().startGame(settings);
+      const res = useGameStore.getState().startGame(settings, {
+        // Only remember names the user typed, never the "Player N" placeholders.
+        rememberNames: names.slice(0, playerCount).filter((n) => n.trim()),
+      });
       if (res.ok) {
         router.replace('/game/reveal');
       } else {

@@ -21,7 +21,7 @@ interface SettingsActions {
   setSoundEnabled: (enabled: boolean) => void;
   setHapticsEnabled: (enabled: boolean) => void;
   setAnalyticsEnabled: (enabled: boolean) => void;
-  /** Resets sound/haptics/analytics to defaults. Keeps language, onboarding, installId, firstOpenAt. */
+  /** Resets sound/haptics to defaults. Keeps language, onboarding, analytics opt-out, installId, firstOpenAt. */
   resetAll: () => void;
 }
 
@@ -42,7 +42,7 @@ export const useSettingsStore = create<SettingsState>()(
       setSoundEnabled: (soundEnabled) => set({ soundEnabled }),
       setHapticsEnabled: (hapticsEnabled) => set({ hapticsEnabled }),
       setAnalyticsEnabled: (analyticsEnabled) => set({ analyticsEnabled }),
-      resetAll: () => set({ ...DEFAULT_PREFS }),
+      resetAll: () => set({ soundEnabled: true, hapticsEnabled: true }),
     }),
     {
       name: 'mole.settings',

@@ -495,7 +495,7 @@ describe('other stores', () => {
       language: 'he',
       onboardingCompleted: true,
       soundEnabled: true,
-      analyticsEnabled: true,
+      analyticsEnabled: false,
       installId: id,
     });
     expect(usePlayersStore.getState().savedNames).toEqual([]);

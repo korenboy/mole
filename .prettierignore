@@ -1,0 +1,9 @@
+node_modules
+dist
+.expo
+coverage
+ios
+android
+src/words/*.json
+store/screenshots
+package-lock.json

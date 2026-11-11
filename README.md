@@ -43,7 +43,8 @@ npm run test:coverage    # coverage report; src/engine must stay > 90%
 npm run validate:words   # word bank validation (he + en)
 npm run check:i18n       # he/en translation key parity + used-key scan
 npm run verify           # all of the above
-npx expo-doctor          # dependency / config health
+npx expo-doctor          # dependency / config health (if the newest release crashes with
+                         # "Cannot find module '@expo/env'", run npx expo-doctor@1.21.6)
 npx expo export --platform ios   # proves the production JS bundle compiles
 ```
 
@@ -93,6 +94,14 @@ src/entitlements/   feature flags for a future "Pro" tier (all unlocked)
 scripts/            asset generation, i18n checks, screenshots
 store/              App Store metadata, privacy policy, privacy labels, checklist
 ```
+
+## Troubleshooting
+
+- **`pod install` fails with a Unicode / `unicode_normalize` error** — CocoaPods needs a UTF-8
+  locale: `export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8` (add it to `~/.zshrc`), then rerun
+  `npx expo run:ios`.
+- **Language switch didn't flip the layout in a dev build** — RTL changes need a native restart;
+  in production the app restarts itself via `expo-updates`. In development, kill and relaunch.
 
 ## Changing game rules
 

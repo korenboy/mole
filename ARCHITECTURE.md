@@ -151,3 +151,16 @@ Noir: background `#0B0B0D`, surface `#16161A`, raised `#1F1F25`, text `#EDE6D6` 
 muted `#9A938A`, accent red `#C8102E`, amber `#E0A526`, paper card `#E9E1CF` with ink `#1A1A1A`.
 Fonts: Heebo (body, Hebrew+Latin), Secular One (headings), Rubik Dirt (stamps). Bundled via
 `expo-font` config plugin.
+
+## Implementation notes (deviations from the original contract)
+
+- `startGame` / `startNextRound` return `{ ok: false, error: 'empty_pool' | 'invalid_players' }`.
+- `validatePlayerNames` returns `{ ok, errors: ('empty' | 'duplicate' | null)[] }`.
+- `reloadForDirection` returns `'reloaded' | 'dev-reloaded' | 'manual-restart-needed'`.
+- RTL: `applyDirection` pins **both** `allowRTL` and `forceRTL` to the language; with
+  `allowRTL(true)` React Native would follow a Hebrew device language even for English.
+- i18n interpolation wraps every value in Unicode FSI/PDI isolates (`bidiIsolate`) so Latin
+  player names inside Hebrew sentences (and vice versa) never reorder punctuation.
+- Hold-to-reveal: the ring fills while holding and the card is revealed on release, so the
+  pressable is never unmounted under the finger.
+- Game screens navigate via `useGamePhaseGuard` (store phase drives `router.replace`).

@@ -1,0 +1,180 @@
+/**
+ * Central tracking entry point. Sanitizes against EVENT_SCHEMA, writes local
+ * diagnostics, Sentry breadcrumbs and (when enabled) the analytics provider.
+ * Never throws.
+ */
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as Application from 'expo-application';
+import * as Device from 'expo-device';
+import { randomUUID } from 'expo-crypto';
+import { Platform } from 'react-native';
+import { EVENT_SCHEMA, type EventName, type EventProps, type PropKind } from './events';
+import { addDiagnostic } from './diagnostics';
+import { addEventBreadcrumb } from './sentry';
+import {
+  DEFAULT_POSTHOG_HOST,
+  createPostHogProvider,
+  noopProvider,
+  type AnalyticsProvider,
+  type Props,
+  type PropValue,
+} from './providers';
+
+export const ANON_ID_KEY = 'mole.analytics.anonId';
+const DEV_KEY_RE = /^[A-Za-z0-9_.:-]{1,80}$/;
+
+/** Events kept locally even when analytics is disabled (health / crash related). */
+const CRASH_EVENTS: ReadonlySet<EventName> = new Set<EventName>(['error_shown', 'storage_error']);
+
+let provider: AnalyticsProvider = noopProvider;
+let enabled = true;
+let superProps: Props = {};
+let anonId: string | null = null;
+let language: string | undefined;
+
+function sanitizeValue(kind: PropKind, value: unknown): PropValue | undefined {
+  switch (kind.t) {
+    case 'num':
+      return typeof value === 'number' && Number.isFinite(value)
+        ? Math.round(value * 1000) / 1000
+        : undefined;
+    case 'bool':
+      return typeof value === 'boolean' ? value : undefined;
+    case 'enum':
+      return typeof value === 'string' && kind.values.includes(value) ? value : undefined;
+    case 'enumList':
+      return Array.isArray(value)
+        ? value.filter((v): v is string => typeof v === 'string' && kind.values.includes(v))
+        : undefined;
+    case 'devKey':
+      return typeof value === 'string' && DEV_KEY_RE.test(value) ? value : undefined;
+    default:
+      return undefined;
+  }
+}
+
+/** Keep only schema-declared props with valid values. */
+export function sanitize(name: string, props: unknown): Props {
+  const out: Props = {};
+  const schema = (EVENT_SCHEMA as Record<string, Record<string, PropKind> | undefined>)[name];
+  if (!schema || !props || typeof props !== 'object') return out;
+  const input = props as Record<string, unknown>;
+  for (const key of Object.keys(schema)) {
+    if (!Object.prototype.hasOwnProperty.call(input, key)) continue;
+    const kind = schema[key];
+    if (!kind) continue;
+    const v = sanitizeValue(kind, input[key]);
+    if (v !== undefined) out[key] = v;
+  }
+  return out;
+}
+
+export function track<E extends EventName>(name: E, props?: EventProps<E>): void {
+  try {
+    if (!(name in EVENT_SCHEMA)) return;
+    const clean = sanitize(name, props ?? {});
+    if (enabled || CRASH_EVENTS.has(name)) addDiagnostic('event', name, clean);
+    if (!enabled) return;
+    addEventBreadcrumb(name, clean);
+    try {
+      provider.capture(name, clean);
+    } catch {
+      // provider failures must never surface
+    }
+  } catch {
+    // never throw
+  }
+}
+
+export function isAnalyticsEnabled(): boolean {
+  return enabled;
+}
+
+export function setAnalyticsEnabled(value: boolean): void {
+  enabled = value;
+  try {
+    const r = value ? provider.optIn() : provider.optOut();
+    if (r && typeof (r as Promise<void>).catch === 'function') (r as Promise<void>).catch(() => {});
+  } catch {
+    // ignore
+  }
+}
+
+export function setAnalyticsContext(ctx: { language?: string }): void {
+  if (ctx.language) {
+    language = ctx.language;
+    superProps = { ...superProps, language };
+    try {
+      provider.setSuperProps({ language });
+    } catch {
+      // ignore
+    }
+  }
+}
+
+export function getSuperProps(): Props {
+  return { ...superProps };
+}
+
+export function getAnonId(): string | null {
+  return anonId;
+}
+
+export function setProvider(p: AnalyticsProvider): void {
+  provider = p;
+}
+
+export function getProvider(): AnalyticsProvider {
+  return provider;
+}
+
+async function loadAnonId(): Promise<string> {
+  try {
+    const existing = await AsyncStorage.getItem(ANON_ID_KEY);
+    if (existing) return existing;
+    const fresh = randomUUID();
+    await AsyncStorage.setItem(ANON_ID_KEY, fresh);
+    return fresh;
+  } catch {
+    return randomUUID();
+  }
+}
+
+function buildSuperProps(): Props {
+  const props: Props = {
+    app_version: Application.nativeApplicationVersion ?? 'unknown',
+    build_number: Application.nativeBuildVersion ?? 'unknown',
+    os: Platform.OS,
+    os_version: String(Device.osVersion ?? Platform.Version ?? 'unknown'),
+    device_model: Device.modelName ?? 'unknown',
+    is_dev: typeof __DEV__ !== 'undefined' ? __DEV__ : false,
+  };
+  if (language) props.language = language;
+  return props;
+}
+
+/** Load anon id, build super props and initialise the configured provider. */
+export async function initTracking(): Promise<void> {
+  try {
+    anonId = await loadAnonId();
+    superProps = buildSuperProps();
+    const key = process.env.EXPO_PUBLIC_POSTHOG_KEY;
+    if (key) {
+      const host = process.env.EXPO_PUBLIC_POSTHOG_HOST || DEFAULT_POSTHOG_HOST;
+      provider = createPostHogProvider(key, host);
+    }
+    await provider.init({ anonId, superProps });
+    if (!enabled) await provider.optOut();
+  } catch {
+    provider = noopProvider;
+  }
+}
+
+/** Test helper. */
+export function __resetTrackingForTests(): void {
+  provider = noopProvider;
+  enabled = true;
+  superProps = {};
+  anonId = null;
+  language = undefined;
+}

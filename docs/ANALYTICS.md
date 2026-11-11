@@ -1,0 +1,92 @@
+# Analytics
+
+Source of truth: `src/analytics/events.ts` (`EVENT_SCHEMA`). Helpers: `ev.<camelCaseEvent>(props)` from `src/analytics`.
+
+## Event taxonomy
+
+| Event | When fired | Properties | Fired from |
+|---|---|---|---|
+| `app_open` | Every cold start after monitoring init | cold_start | analytics hooks |
+| `app_first_open` | Once per install | - | analytics hooks |
+| `app_background` | App leaves foreground | session_duration_s | analytics hooks |
+| `app_foreground` | App returns to foreground | background_duration_s | analytics hooks |
+| `onboarding_started` | See event name; fired by the owning screen/flow | - | UI / state layer |
+| `onboarding_slide_viewed` | See event name; fired by the owning screen/flow | slide_index | UI / state layer |
+| `onboarding_completed` | See event name; fired by the owning screen/flow | duration_s | UI / state layer |
+| `onboarding_skipped` | See event name; fired by the owning screen/flow | slide_index | UI / state layer |
+| `language_selected` | See event name; fired by the owning screen/flow | language, source | UI / state layer |
+| `howto_opened` | See event name; fired by the owning screen/flow | source | UI / state layer |
+| `home_new_game` | See event name; fired by the owning screen/flow | - | UI / state layer |
+| `setup_started` | See event name; fired by the owning screen/flow | - | UI / state layer |
+| `setup_players_count_changed` | See event name; fired by the owning screen/flow | count | UI / state layer |
+| `setup_saved_name_used` | See event name; fired by the owning screen/flow | - | UI / state layer |
+| `setup_spies_mode_changed` | See event name; fired by the owning screen/flow | mode, count | UI / state layer |
+| `setup_categories_changed` | See event name; fired by the owning screen/flow | count, category_ids | UI / state layer |
+| `setup_difficulty_changed` | See event name; fired by the owning screen/flow | difficulty | UI / state layer |
+| `setup_timer_changed` | See event name; fired by the owning screen/flow | minutes | UI / state layer |
+| `custom_word_added` | See event name; fired by the owning screen/flow | count | UI / state layer |
+| `custom_word_removed` | See event name; fired by the owning screen/flow | count | UI / state layer |
+| `game_started` | Game created from setup | players, spies, spies_mode, categories_count, category_ids, difficulty, timer_minutes, language | UI / state layer |
+| `round_started` | See event name; fired by the owning screen/flow | round_number, players, spies | UI / state layer |
+| `reveal_started` | See event name; fired by the owning screen/flow | round_number, players | UI / state layer |
+| `card_revealed` | See event name; fired by the owning screen/flow | position, role | UI / state layer |
+| `card_hidden` | See event name; fired by the owning screen/flow | position, view_duration_ms | UI / state layer |
+| `reveal_completed` | See event name; fired by the owning screen/flow | duration_s, players | UI / state layer |
+| `discussion_started` | See event name; fired by the owning screen/flow | timer_minutes | UI / state layer |
+| `timer_started` | See event name; fired by the owning screen/flow | minutes | UI / state layer |
+| `timer_paused` | See event name; fired by the owning screen/flow | remaining_s | UI / state layer |
+| `timer_resumed` | See event name; fired by the owning screen/flow | remaining_s | UI / state layer |
+| `timer_finished` | See event name; fired by the owning screen/flow | minutes | UI / state layer |
+| `vote_started` | See event name; fired by the owning screen/flow | discussion_duration_s, timer_finished | UI / state layer |
+| `vote_submitted` | See event name; fired by the owning screen/flow | correct, skipped, spies | UI / state layer |
+| `spy_last_chance_shown` | See event name; fired by the owning screen/flow | options_count | UI / state layer |
+| `spy_guess_submitted` | See event name; fired by the owning screen/flow | correct, method | UI / state layer |
+| `round_completed` | Round outcome known | outcome, duration_s, round_number, players, spies | UI / state layer |
+| `scoreboard_viewed` | See event name; fired by the owning screen/flow | round_number | UI / state layer |
+| `next_round_clicked` | See event name; fired by the owning screen/flow | round_number | UI / state layer |
+| `change_settings_clicked` | See event name; fired by the owning screen/flow | round_number | UI / state layer |
+| `game_ended` | See event name; fired by the owning screen/flow | rounds_played, duration_s | UI / state layer |
+| `stats_viewed` | See event name; fired by the owning screen/flow | players_count | UI / state layer |
+| `stats_reset` | See event name; fired by the owning screen/flow | - | UI / state layer |
+| `data_reset` | See event name; fired by the owning screen/flow | - | UI / state layer |
+| `settings_changed` | See event name; fired by the owning screen/flow | key, enabled | UI / state layer |
+| `review_prompt_shown` | See event name; fired by the owning screen/flow | source | UI / state layer |
+| `screen_viewed` | Route change (root layout) | screen | analytics hooks |
+| `button_pressed` | Primary buttons | button, screen | UI / state layer |
+| `error_shown` | ScreenBoundary/AppErrorBoundary or UI error | screen, code | error boundaries |
+| `word_bank_empty_warning` | See event name; fired by the owning screen/flow | available_words, categories_count | UI / state layer |
+| `storage_error` | See event name; fired by the owning screen/flow | operation, store | UI / state layer |
+| `i18n_missing_key` | See event name; fired by the owning screen/flow | key, language | UI / state layer |
+| `rtl_reload` | See event name; fired by the owning screen/flow | to_language, rtl | UI / state layer |
+
+## Super properties
+`app_version`, `build_number`, `os`, `os_version`, `device_model`, `language`, `is_dev` (set via `setAnalyticsContext({language})`), plus an anonymous install id (`expo-crypto` random UUID in AsyncStorage `mole.analytics.anonId`, used as PostHog distinct id; no device identifiers).
+
+## Privacy rules
+- No free text ever: property kinds are only `num`, `bool`, `enum`, `enumList`, `devKey` (`/^[A-Za-z0-9_.:-]{1,80}$/`, developer ids such as i18n keys). `sanitize()` drops unknown props and mismatching values; numbers are finite and rounded to 3 decimals.
+- PostHog autocapture, session replay, surveys, lifecycle autocapture and GeoIP are disabled.
+- Sentry: `sendDefaultPii: false`, user/request stripped in `beforeSend`, `ui.*` (touch) breadcrumbs dropped, breadcrumb data keys limited to schema prop names.
+- Everything is a no-op without `EXPO_PUBLIC_POSTHOG_KEY` / `EXPO_PUBLIC_SENTRY_DSN`.
+
+## Toggle
+`setAnalyticsEnabled(false)` calls PostHog `optOut()`, stops Sentry breadcrumbs and local logging of everything except crash-related entries (`error_shown`, `storage_error`, error diagnostics). Crash reports (Sentry) stay on and must be disclosed in the privacy policy. The settings store should call `setAnalyticsEnabled` at startup with the persisted value.
+
+## Adding an event
+1. Add it to `EVENT_SCHEMA` (only allowed kinds). 2. `ev.<camelCase>` appears automatically (mapped type). 3. Add a row to this doc. 4. Call it from the owning screen.
+
+## Environment variables
+`EXPO_PUBLIC_POSTHOG_KEY`, `EXPO_PUBLIC_POSTHOG_HOST` (default `https://us.i.posthog.com`), `EXPO_PUBLIC_SENTRY_DSN`.
+
+## Sentry setup
+- `app.json` plugin (store agent): `["@sentry/react-native/expo", { "organization": "<org>", "project": "<project>" }]`.
+- EAS env vars (secret): `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT`; source maps/debug symbols upload during `eas build`.
+- Metro: `getSentryExpoConfig(__dirname)` from `@sentry/react-native/metro` in `metro.config.js` (recommended for debug ids).
+- Unhandled promise rejections and uncaught JS errors are captured by Sentry RN defaults; `initSentry` also installs an `ErrorUtils` handler fallback that logs to diagnostics and chains to the previous handler.
+- Root layout: `initMonitoring()` at module scope, `useScreenTracking()` and `useAppStateTracking()` once, wrap tree in `AppErrorBoundary`, `export default wrapRootComponent(RootLayout)`.
+
+## PostHog dashboard suggestions
+- Funnel: `app_open` -> `game_started` -> `round_completed` -> `next_round_clicked`.
+- Onboarding drop-off: `onboarding_started` -> `onboarding_slide_viewed` (breakdown `slide_index`) -> `onboarding_completed` / `onboarding_skipped`.
+- Crash-free sessions: Sentry release health.
+- Retention: `app_open` returning weekly. Avg players per game: average of `players` on `game_started`. Language split: breakdown `language` on `game_started`.
+- Alerts: `word_bank_empty_warning` and `error_shown` volume.

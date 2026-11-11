@@ -76,12 +76,13 @@ describe('getDeviceLanguage', () => {
 describe('initI18n + translation + plurals', () => {
   it('initialises and translates', () => {
     expect(initI18n('he')).toBe('he');
-    expect(i18n.t('hello', { name: 'X' })).toBe('שלום X');
+    // Interpolated values are wrapped in FSI/PDI bidi isolates.
+    expect(i18n.t('hello', { name: 'X' })).toBe('שלום \u2068X\u2069');
     expect(i18n.t('n', { count: 2 })).toBe('שני פריטים');
-    expect(i18n.t('n', { count: 5 })).toBe('5 פריטים');
+    expect(i18n.t('n', { count: 5 })).toBe('\u20685\u2069 פריטים');
     expect(i18n.t('n', { count: 1 })).toBe('פריט');
     void i18n.changeLanguage('en');
-    expect(i18n.t('n', { count: 3 })).toBe('3 items');
+    expect(i18n.t('n', { count: 3 })).toBe('\u20683\u2069 items');
   });
   it('falls back to device language when nothing saved', () => {
     mockLocales = [{ languageCode: 'iw' }];
@@ -126,6 +127,9 @@ describe('direction', () => {
     expect(force).toHaveBeenLastCalledWith(true);
     expect(allow).toHaveBeenCalledWith(true);
     expect(applyDirection('en')).toEqual({ needsReload: false });
+    // English must also disable allowRTL, or a Hebrew-language device stays mirrored.
+    expect(allow).toHaveBeenLastCalledWith(false);
+    expect(force).toHaveBeenLastCalledWith(false);
     setRTL(true);
     expect(applyDirection('he')).toEqual({ needsReload: false });
     expect(applyDirection('en')).toEqual({ needsReload: true });

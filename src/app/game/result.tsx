@@ -135,7 +135,12 @@ export default function Result() {
                   {t(`outcomes.${lastResult.outcome}.title`)}
                 </AppText>
                 <AppText variant="body" color="muted" center>
-                  {t(`outcomes.${lastResult.outcome}.body`)}
+                  {t(
+                    lastResult.outcome === 'spy_caught_guessed' &&
+                      (round?.spyIndices.length ?? 0) > 1
+                      ? 'outcomes.spy_caught_guessed.bodyTeam'
+                      : `outcomes.${lastResult.outcome}.body`,
+                  )}
                 </AppText>
               </Animated.View>
             ) : null}

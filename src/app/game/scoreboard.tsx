@@ -14,6 +14,7 @@ import {
   useGamePhaseGuard,
   useTapGuard,
 } from '@/components';
+import { ltrIsolate } from '@/i18n';
 import { useGameStore } from '@/state';
 import { colors, MIN_TARGET, radii, spacing } from '@/theme';
 
@@ -26,6 +27,7 @@ export default function Scoreboard() {
   const lastResult = useGameStore((s) => s.lastResult);
   const scores = useGameStore((s) => s.sessionScores);
   const roundNumber = useGameStore((s) => s.round?.roundNumber ?? 0);
+  const round = useGameStore((s) => s.round);
   const { tap } = useTapGuard(800);
   const [confirm, setConfirm] = useState<'end' | 'change' | null>(null);
   const [emptyPool, setEmptyPool] = useState(false);
@@ -112,7 +114,11 @@ export default function Scoreboard() {
             {t(`outcomes.${lastResult.outcome}.title`)}
           </AppText>
           <AppText variant="caption" center>
-            {t(`outcomes.${lastResult.outcome}.body`)}
+            {t(
+              lastResult.outcome === 'spy_caught_guessed' && (round?.spyIndices.length ?? 0) > 1
+                ? 'outcomes.spy_caught_guessed.bodyTeam'
+                : `outcomes.${lastResult.outcome}.body`,
+            )}
           </AppText>
         </Card>
         <View style={styles.list}>
@@ -136,7 +142,7 @@ export default function Scoreboard() {
                 </AppText>
                 {gained > 0 ? (
                   <AppText variant="bodyBold" color="success">
-                    {t('scoreboard.gained', { count: gained })}
+                    {ltrIsolate(t('scoreboard.gained', { count: gained }))}
                   </AppText>
                 ) : null}
                 <AppText variant="heading" style={styles.score}>

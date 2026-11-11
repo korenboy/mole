@@ -86,6 +86,16 @@ export function currentLanguage(): Lang {
   return i18n.language === 'he' ? 'he' : 'en';
 }
 
+/** Wrap text in FSI…PDI so its direction is resolved independently of the sentence. */
+export function bidiIsolate(value: unknown): string {
+  return `\u2068${String(value)}\u2069`;
+}
+
+/** Force a left-to-right run (e.g. "+2", "3/5") inside any paragraph direction. */
+export function ltrIsolate(value: unknown): string {
+  return `\u2066${String(value)}\u2069`;
+}
+
 /** Initialise i18next synchronously. Returns the language actually in use. */
 export function initI18n(savedLanguage: Lang | null): Lang {
   ensurePluralRules();
@@ -100,7 +110,10 @@ export function initI18n(savedLanguage: Lang | null): Lang {
     fallbackLng: 'en',
     supportedLngs: ['en', 'he'],
     returnNull: false,
-    interpolation: { escapeValue: false },
+    // No HTML escaping is needed in React Native. Instead every interpolated value (player
+    // names, counts) is wrapped in Unicode First-Strong Isolates so a Latin name inside a
+    // Hebrew sentence (or vice versa) cannot reorder the surrounding punctuation.
+    interpolation: { escapeValue: true, escape: bidiIsolate },
     saveMissing: true,
     missingKeyHandler: (lngs, _ns, key) => {
       handleMissingKey(Array.isArray(lngs) ? (lngs[0] ?? 'en') : String(lngs), key);

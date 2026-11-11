@@ -57,11 +57,25 @@ function HoldToRevealButtonBase({
     onComplete();
   }, [onComplete]);
 
+  // The ring fills while holding; the card is revealed when the finger lifts. Revealing
+  // mid-touch would unmount this Pressable under the finger and swallow the next tap.
+  const armed = useRef(false);
+  const arm = useCallback(() => {
+    armed.current = true;
+    haptic('medium');
+  }, []);
+
   const animatedProps = useAnimatedProps(() => ({ strokeDashoffset: C * (1 - progress.value) }));
 
-  const cancel = () => {
+  const release = () => {
     if (timer.current) clearTimeout(timer.current);
     timer.current = null;
+    if (armed.current) {
+      armed.current = false;
+      done.current = true;
+      onComplete();
+      return;
+    }
     progress.value = withTiming(0, { duration: 160 });
   };
 
@@ -73,9 +87,9 @@ function HoldToRevealButtonBase({
           if (screenReader || done.current) return;
           haptic('light');
           progress.value = withTiming(1, { duration: HOLD_TO_REVEAL_MS, easing: Easing.linear });
-          timer.current = setTimeout(complete, HOLD_TO_REVEAL_MS);
+          timer.current = setTimeout(arm, HOLD_TO_REVEAL_MS);
         }}
-        onPressOut={cancel}
+        onPressOut={release}
         onPress={() => {
           if (screenReader) complete();
         }}

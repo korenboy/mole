@@ -16,7 +16,9 @@ export type ReloadResult = 'reloaded' | 'dev-reloaded' | 'manual-restart-needed'
 /** Allow RTL and force it to match the language. Returns true if a reload is needed. */
 export function applyDirection(lang: Lang): { needsReload: boolean } {
   const wantRTL = lang === 'he';
-  I18nManager.allowRTL(true);
+  // allowRTL(true) alone lets React Native follow the *device* language, so an English
+  // choice on a Hebrew-language iPhone would still render mirrored. Pin both flags.
+  I18nManager.allowRTL(wantRTL);
   I18nManager.forceRTL(wantRTL);
   return { needsReload: I18nManager.isRTL !== wantRTL };
 }

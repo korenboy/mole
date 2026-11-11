@@ -203,7 +203,8 @@
     },
     "spy_caught_guessed": {
       "title": "Caught, but stole the win!",
-      "body": "The mole guessed the word. The mole scores 2 points, a partner scores 1."
+      "body": "The mole guessed the word and scores 2 points.",
+      "bodyTeam": "The mole guessed the word. The mole scores 2 points, a partner scores 1."
     },
     "spy_caught_failed": {
       "title": "The mole is out",

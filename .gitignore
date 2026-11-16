@@ -43,3 +43,9 @@ yarn-error.*
 # env
 .env
 coverage/
+node_modules
+.env.local
+.expo
+ios/Pods
+dist
+build

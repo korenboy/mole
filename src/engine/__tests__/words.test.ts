@@ -116,6 +116,28 @@ describe('buildGuessOptions', () => {
     expect(buildGuessOptions(word, tiny, [word], createRng(1))).toHaveLength(2);
     expect(buildGuessOptions(word, BANK, [word], createRng(1), 0)).toEqual(['Tennis']);
   });
+  it('never offers a decoy that contains / is contained in the real word', () => {
+    const bank = {
+      ...BANK,
+      categories: [
+        {
+          id: 'places',
+          names: { he: 'מקומות', en: 'Places' },
+          words: {
+            easy: ['Park', 'Zoo', 'Beach', 'Museum', 'Library', 'School'],
+            medium: ['Amusement park', 'Skate park'],
+            hard: ['Central Park'],
+          },
+        },
+      ],
+    } as unknown as typeof BANK;
+    const word: WordEntry = { text: 'Park', categoryId: 'places', difficulty: 'easy' };
+    for (let s = 0; s < 50; s++) {
+      const o = buildGuessOptions(word, bank, [word], createRng(s));
+      expect(o).toContain('Park');
+      expect(o.some((w) => /park/i.test(w) && w !== 'Park')).toBe(false);
+    }
+  });
   it('excludes the word from decoys case-insensitively', () => {
     const word: WordEntry = { text: 'pizza', categoryId: 'food', difficulty: 'easy' };
     const o = buildGuessOptions(word, BANK, pool, createRng(4));

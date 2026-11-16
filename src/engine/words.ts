@@ -1,4 +1,4 @@
-import { normalizeText } from './normalize';
+import { normalizeGuess, normalizeText } from './normalize';
 import { shuffle } from './rng';
 import { CUSTOM_CATEGORY_ID, DIFFICULTIES } from './types';
 import type {
@@ -83,6 +83,19 @@ export function pushRecent(recent: readonly string[], word: string, max: number)
   return [word, ...recent.filter((w) => normalizeText(w) !== k)].slice(0, Math.max(0, max));
 }
 
+/**
+ * A decoy is "too similar" when one text's words are all contained in the other's
+ * (e.g. "Park" vs "Central Park", "תפוח" vs "תפוח אדמה"). Offering both would make the
+ * spy's last-chance guess ambiguous or unfair.
+ */
+function tooSimilar(a: string, b: string): boolean {
+  const ta = normalizeGuess(a).split(' ').filter(Boolean);
+  const tb = normalizeGuess(b).split(' ').filter(Boolean);
+  if (ta.length === 0 || tb.length === 0) return false;
+  const [small, big] = ta.length <= tb.length ? [ta, tb] : [tb, ta];
+  return small.every((t) => big.includes(t));
+}
+
 export function buildGuessOptions(
   word: WordEntry,
   bank: WordBank,
@@ -97,7 +110,7 @@ export function buildGuessOptions(
     for (const t of shuffle(texts, rng)) {
       if (decoys.length >= target) return;
       const k = normalizeText(t);
-      if (!k || used.has(k)) continue;
+      if (!k || used.has(k) || tooSimilar(t, word.text)) continue;
       used.add(k);
       decoys.push(t);
     }

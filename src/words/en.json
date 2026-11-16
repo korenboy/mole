@@ -665,7 +665,7 @@
           "Burekas",
           "Matkot",
           "Pomegranate",
-          "Dates",
+          "Medjool dates",
           "Tel Aviv beach",
           "Sunflower seeds",
           "Olive oil"
@@ -705,7 +705,7 @@
         "hard": [
           "Ben Gurion Airport",
           "Israel Museum",
-          "Bahai Gardens",
+          "Baha'i Gardens",
           "Rosh Hanikra",
           "Ashkelon",
           "Netanya",
@@ -719,8 +719,8 @@
           "Mitzpe Ramon",
           "Arava",
           "Jordan River",
-          "Majadra",
-          "Kubeh",
+          "Mujaddara",
+          "Kubbeh",
           "Ptitim",
           "Amba",
           "Bissli",
@@ -1152,7 +1152,7 @@
           "Neural network",
           "Supercomputer",
           "Phishing",
-          "Cookies"
+          "Browser cookies"
         ]
       }
     },

@@ -3,6 +3,7 @@
  * diagnostics, Sentry breadcrumbs and (when enabled) the analytics provider.
  * Never throws.
  */
+import { getAppEnvironment } from './env';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Application from 'expo-application';
 import * as Device from 'expo-device';
@@ -142,6 +143,9 @@ async function loadAnonId(): Promise<string> {
 
 function buildSuperProps(): Props {
   const props: Props = {
+    // The PostHog project is shared with the developer's other apps: always filter by `app`.
+    app: 'mole',
+    environment: getAppEnvironment(),
     app_version: Application.nativeApplicationVersion ?? 'unknown',
     build_number: Application.nativeBuildVersion ?? 'unknown',
     os: Platform.OS,

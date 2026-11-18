@@ -27,7 +27,7 @@ export default ({ config }: { config: ExpoConfig }): ExpoConfig => ({
     he: './store/locales/he.json',
   },
   ios: {
-    // PLACEHOLDER: confirm this bundle id matches the App ID registered in the Apple Developer portal.
+    // Confirmed (same pattern as the Kuvert app). Cannot change after release.
     bundleIdentifier: 'com.korenapps.mole',
     buildNumber: '1', // managed remotely by EAS (eas.json appVersionSource: "remote")
     supportsTablet: false,
@@ -143,6 +143,8 @@ export default ({ config }: { config: ExpoConfig }): ExpoConfig => ({
   experiments: { typedRoutes: true },
   extra: {
     supportsRTL: true,
+    // Per-build environment (EAS sets APP_ENV per profile); read by analytics + Sentry.
+    appEnv: process.env.APP_ENV ?? 'production',
     router: {},
     eas: { projectId },
   },

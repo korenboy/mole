@@ -5,8 +5,8 @@
 | `RELEASE_CHECKLIST.md` | Beginner-friendly step-by-step release guide | Start here |
 | `metadata/en.md`, `metadata/he.md` | Name, subtitle, promo text, keywords, description, what's new, categories, age rating, review notes (with character counts) | Paste into App Store Connect (English U.S. and Hebrew) |
 | `PRIVACY_POLICY.md` | Privacy policy, English + Hebrew (source of truth) | Reference / legal text |
-| `privacy/index.html` | Static dark page of the policy (EN + HE) | Host publicly; URL goes in "Privacy Policy URL" |
-| `support/index.html` | Static support page with FAQ + email | Host publicly; URL goes in "Support URL" |
+| `web/privacy/index.html` | Static dark page of the policy (EN + HE) | Host publicly; URL goes in "Privacy Policy URL" |
+| `web/support/index.html` | Static support page with FAQ + email | Host publicly; URL goes in "Support URL" |
 | `APP_PRIVACY_LABELS.md` | Exact App Privacy answers + ATT reasoning | App Store Connect → App Privacy |
 | `SCREENSHOTS.md` | Required sizes, 6 shots, EN/HE captions, workflow | Screenshot upload |
 | `screenshots/raw/<lang>/` | Simulator captures (`scripts/screenshots/capture.sh`) | Input to compose |

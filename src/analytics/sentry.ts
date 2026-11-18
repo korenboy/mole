@@ -7,10 +7,10 @@
  */
 import * as Sentry from '@sentry/react-native';
 import * as Application from 'expo-application';
-import Constants from 'expo-constants';
 import { EVENT_SCHEMA } from './events';
 import type { ScreenName } from './ids';
 import { addDiagnostic } from './diagnostics';
+import { getAppEnvironment } from './env';
 
 export type ErrorCode =
   'render_error' | 'word_bank_empty' | 'storage' | 'reload_failed' | 'unknown';
@@ -84,13 +84,11 @@ export function initSentry(): void {
   installGlobalHandlerFallback();
   if (!dsn) return;
   try {
-    const channel =
-      (Constants.expoConfig?.extra as { channel?: string } | undefined)?.channel ?? undefined;
     Sentry.init({
       dsn,
       enabled: true,
       enableNative: true,
-      environment: __DEV__ ? 'development' : (channel ?? 'production'),
+      environment: getAppEnvironment(),
       release: `${Application.applicationId ?? 'mole'}@${Application.nativeApplicationVersion ?? '0.0.0'}+${Application.nativeBuildVersion ?? '0'}`,
       dist: Application.nativeBuildVersion ?? undefined,
       sendDefaultPii: false,

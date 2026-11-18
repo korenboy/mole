@@ -75,7 +75,7 @@ Source of truth: `src/analytics/events.ts` (`EVENT_SCHEMA`). Helpers: `ev.<camel
 1. Add it to `EVENT_SCHEMA` (only allowed kinds). 2. `ev.<camelCase>` appears automatically (mapped type). 3. Add a row to this doc. 4. Call it from the owning screen.
 
 ## Environment variables
-`EXPO_PUBLIC_POSTHOG_KEY`, `EXPO_PUBLIC_POSTHOG_HOST` (default `https://us.i.posthog.com`), `EXPO_PUBLIC_SENTRY_DSN`.
+`EXPO_PUBLIC_POSTHOG_KEY`, `EXPO_PUBLIC_POSTHOG_HOST` (default `https://eu.i.posthog.com`), `EXPO_PUBLIC_SENTRY_DSN`.
 
 ## Sentry setup
 - `app.json` plugin (store agent): `["@sentry/react-native/expo", { "organization": "<org>", "project": "<project>" }]`.

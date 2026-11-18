@@ -1,0 +1,9 @@
+{
+  "hosting": {
+    "site": "mole-legal",
+    "public": "store/web",
+    "cleanUrls": true,
+    "trailingSlash": true,
+    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"]
+  }
+}

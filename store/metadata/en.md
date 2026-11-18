@@ -71,10 +71,10 @@ Questions or feedback? korenapps.support@gmail.com
 Welcome to Mole! The first release: pass-and-play rounds for 3–12 players, Hebrew and English, categories and difficulties, custom words, scores and all-time stats.
 ```
 
-## URLs (placeholders – replace after hosting store/privacy and store/support, e.g. on GitHub Pages)
-- Support URL: `https://<github-user>.github.io/mole/support/`
-- Marketing URL (optional): `https://<github-user>.github.io/mole/`
-- Privacy Policy URL (required): `https://<github-user>.github.io/mole/privacy/`
+## URLs (Firebase Hosting site `mole-legal`; if that site id is taken, change it in `firebase.json`, `src/config/links.ts` and here)
+- Support URL: `https://mole-legal.web.app/support/`
+- Marketing URL (optional): leave empty (or use the support URL)
+- Privacy Policy URL (required): `https://mole-legal.web.app/privacy/`
 
 ## Categories
 - Primary: **Games**

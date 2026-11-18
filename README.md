@@ -57,7 +57,7 @@ and crash reporting) when they are empty.
 | --- | --- |
 | `EXPO_PUBLIC_SENTRY_DSN` | Sentry crash reporting DSN |
 | `EXPO_PUBLIC_POSTHOG_KEY` | PostHog project API key |
-| `EXPO_PUBLIC_POSTHOG_HOST` | PostHog host (`https://us.i.posthog.com` or `https://eu.i.posthog.com`) |
+| `EXPO_PUBLIC_POSTHOG_HOST` | PostHog host (our project is EU: `https://eu.i.posthog.com`) |
 | `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT` | Source-map upload during EAS builds (set as EAS environment variables, not in `.env`) |
 
 For EAS builds, set the `EXPO_PUBLIC_*` values as EAS environment variables:

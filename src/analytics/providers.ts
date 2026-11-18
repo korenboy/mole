@@ -25,7 +25,7 @@ export const noopProvider: AnalyticsProvider = {
   optOut: () => undefined,
 };
 
-export const DEFAULT_POSTHOG_HOST = 'https://us.i.posthog.com';
+export const DEFAULT_POSTHOG_HOST = 'https://eu.i.posthog.com';
 
 export function createPostHogProvider(apiKey: string, host: string): AnalyticsProvider {
   let client: PostHog | null = null;

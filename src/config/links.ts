@@ -1,4 +1,4 @@
-export const PRIVACY_URL = 'https://korenapps.github.io/mole/privacy/';
+export const PRIVACY_URL = 'https://mole-legal.web.app/privacy/';
 export const SUPPORT_EMAIL = 'korenapps.support@gmail.com';
 export const supportMailto = (subject: string): string =>
   `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}`;

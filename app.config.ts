@@ -8,7 +8,8 @@ import type { ExpoConfig } from 'expo/config';
  * Runtime values (EXPO_PUBLIC_SENTRY_DSN, EXPO_PUBLIC_POSTHOG_KEY, ...) are inlined by Metro.
  */
 const BG = '#0B0B0D';
-const projectId = process.env.EAS_PROJECT_ID;
+// EAS project @kokoboy/mole. The id is public (not a secret); EAS_PROJECT_ID can override it.
+const projectId = process.env.EAS_PROJECT_ID ?? '59fa1697-f1a5-442c-b648-bd29d381493e';
 
 export default ({ config }: { config: ExpoConfig }): ExpoConfig => ({
   ...config,

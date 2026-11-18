@@ -49,3 +49,6 @@ node_modules
 ios/Pods
 dist
 build
+
+# firebase hosting cache
+.firebase/

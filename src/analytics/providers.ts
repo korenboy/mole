@@ -9,10 +9,11 @@ export type Props = Record<string, PropValue>;
 
 export interface AnalyticsProvider {
   readonly name: string;
-  init(opts: { anonId: string; superProps: Props; enabled: boolean }): void | Promise<void>;
+  /** `anonId` is null unless the user has agreed: no install ID exists before consent. */
+  init(opts: { anonId: string | null; superProps: Props; enabled: boolean }): void | Promise<void>;
   capture(name: string, props: Props): void;
   setSuperProps(props: Props): void;
-  optIn(): void | Promise<void>;
+  optIn(anonId: string): void | Promise<void>;
   optOut(): void | Promise<void>;
 }
 
@@ -64,9 +65,12 @@ export function createPostHogProvider(apiKey: string, host: string): AnalyticsPr
     setSuperProps(props) {
       superProps = { ...superProps, ...props };
     },
-    async optIn() {
-      if (!id) return; // init() has not run yet; it will create the client if still opted in
+    async optIn(anonId) {
+      const changed = id !== anonId;
+      id = anonId;
+      const existed = client !== null;
       const c = ensureClient();
+      if (existed && changed) void c.identify(anonId); // a new ID after a data reset
       await c.optIn();
     },
     optOut() {

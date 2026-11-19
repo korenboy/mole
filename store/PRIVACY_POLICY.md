@@ -14,7 +14,7 @@ Player names, custom words, game settings, scores and all-time stats are stored 
 
 ### What we collect
 
-1. **Anonymous usage analytics (PostHog).** Events such as which screens were viewed, that a game was started or finished, and counts and choices of game settings (for example number of players, category, difficulty, language, whether the timer was on). Each event carries an anonymous, randomly generated install ID that is not linked to your name, email, account or any other identity, plus basic device information: device model, operating system version, app version and language.
+1. **Anonymous usage analytics (PostHog).** Events such as which screens were viewed, that a game was started or finished, and counts and choices of game settings (for example number of players, category, difficulty, language, whether the timer was on). Each event carries an anonymous, randomly generated install ID (created only after you agree, and deleted by "Reset data") that is not linked to your name, email, account or any other identity, plus basic device information: device model, operating system version, app version and language.
 2. **Crash reports (Sentry).** If the app crashes or hits an error, we receive diagnostic data: the error and stack trace, device model, OS and app version, with no install ID, name or game content attached. They are collected only if you agree and while "Share anonymous usage" is on. A report also carries a short trail of recent in-app actions (event names with fixed setting values, and screen names), never names or words.
 
 ### What we never collect
@@ -74,7 +74,7 @@ korenapps.support@gmail.com
 
 ### מה אנחנו אוספים
 
-1. **נתוני שימוש אנונימיים (PostHog).** אירועים כמו אילו מסכים נצפו, שמשחק התחיל או הסתיים, וכמות ובחירות של הגדרות משחק (למשל מספר שחקנים, קטגוריה, רמת קושי, שפה, והאם הטיימר פעיל). לכל אירוע מצורף מזהה התקנה אנונימי שנוצר באופן אקראי ואינו קשור לשם, לאימייל, לחשבון או לכל זהות אחרת, וכן מידע בסיסי על המכשיר: דגם, גרסת מערכת הפעלה, גרסת אפליקציה ושפה.
+1. **נתוני שימוש אנונימיים (PostHog).** אירועים כמו אילו מסכים נצפו, שמשחק התחיל או הסתיים, וכמות ובחירות של הגדרות משחק (למשל מספר שחקנים, קטגוריה, רמת קושי, שפה, והאם הטיימר פעיל). לכל אירוע מצורף מזהה התקנה אנונימי שנוצר באופן אקראי (רק לאחר שאישרתם, ונמחק ב"איפוס נתונים") ואינו קשור לשם, לאימייל, לחשבון או לכל זהות אחרת, וכן מידע בסיסי על המכשיר: דגם, גרסת מערכת הפעלה, גרסת אפליקציה ושפה.
 2. **דוחות קריסה (Sentry).** אם האפליקציה קורסת או נתקלת בשגיאה, אנחנו מקבלים נתוני אבחון: השגיאה ו-stack trace, דגם המכשיר, מערכת ההפעלה וגרסת האפליקציה, ללא מזהה התקנה, שם או תוכן משחק. הם נאספים רק אם אישרתם וכשהאפשרות "שיתוף נתוני שימוש אנונימיים" פעילה. לדוח מצורף גם שובל קצר של פעולות אחרונות באפליקציה (שמות אירועים עם ערכי הגדרות קבועים, ושמות מסכים), אף פעם לא שמות או מילים.
 
 ### מה אנחנו לעולם לא אוספים

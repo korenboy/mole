@@ -60,7 +60,7 @@ Source of truth: `src/analytics/events.ts` (`EVENT_SCHEMA`). Helpers: `ev.<camel
 | `rtl_reload` | See event name; fired by the owning screen/flow | to_language, rtl | UI / state layer |
 
 ## Super properties
-`app_version`, `build_number`, `os`, `os_version`, `device_model`, `language`, `is_dev` (set via `setAnalyticsContext({language})`), plus an anonymous install id (`expo-crypto` random UUID in AsyncStorage `mole.analytics.anonId`, used as PostHog distinct id; no device identifiers).
+`app_version`, `build_number`, `os`, `os_version`, `device_model`, `language`, `is_dev` (set via `setAnalyticsContext({language})`), plus an anonymous install id (`expo-crypto` random UUID in AsyncStorage `mole.analytics.anonId`, used as PostHog distinct id; no device identifiers). The id is **created only after the user agrees** (at startup for a returning opted-in user, or at the moment of a late opt-in from the consent screen / Settings); a decliner or an unanswered install never has one. "Reset data" deletes it and a new one is made on re-consent (`clearAnonId()`).
 
 ## Privacy rules
 - No free text ever: property kinds are only `num`, `bool`, `enum`, `enumList`, `devKey` (`/^[A-Za-z0-9_.:-]{1,80}$/`, developer ids such as i18n keys). `sanitize()` drops unknown props and mismatching values; numbers are finite and rounded to 3 decimals.
@@ -79,7 +79,7 @@ Analytics and crash reports are **off until the user explicitly agrees**. Collec
 ## Toggle
 Fail-closed: `enabled` starts `false` and nothing is sent, identified or logged until the persisted choice is applied with `setAnalyticsEnabled()` (done in `_layout.tsx` as soon as the settings store rehydrates). `initMonitoring()` waits for that (`whenConsentResolved()`), `useScreenTracking(ready)` is gated by `hydrated`, and the PostHog client is created lazily and only while opted in (its constructor fetches remote config / flags), so an opted-out install makes no PostHog request; `optIn()` creates it and identifies.
 
-`setAnalyticsEnabled(false)` calls PostHog `optOut()`, closes Sentry (`Sentry.close()`; `beforeSend`, breadcrumbs and `captureError` drop everything at once) and stops local logging of everything except crash-related diagnostics (`error_shown`, `storage_error`, error diagnostics, which stay on the device). `setAnalyticsEnabled(true)` opts PostHog in and (re)starts Sentry. The single "Share anonymous usage" switch therefore controls both analytics and crash reports; the privacy policy says so. Sentry performance tracing is off (`tracesSampleRate: 0`).
+`setAnalyticsEnabled(false)` calls PostHog `optOut()`, closes Sentry (`Sentry.close()`; `beforeSend`, breadcrumbs and `captureError` drop everything at once) and stops local logging of everything except crash-related diagnostics (`error_shown`, `storage_error`, error diagnostics, which stay on the device). `setAnalyticsEnabled(true)` creates the install id if needed, opts PostHog in (creating the client and identifying) and (re)starts Sentry. The single "Share anonymous usage" switch therefore controls both analytics and crash reports; the privacy policy says so. Sentry performance tracing is off (`tracesSampleRate: 0`).
 
 ## Adding an event
 1. Add it to `EVENT_SCHEMA` (only allowed kinds). 2. `ev.<camelCase>` appears automatically (mapped type). 3. Add a row to this doc. 4. Call it from the owning screen.

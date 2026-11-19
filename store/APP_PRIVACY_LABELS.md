@@ -20,7 +20,7 @@ Optionally add "Analytics" as a second purpose for the diagnostics rows if you u
 Everything else (Contact Info, Health, Financial, Location, Sensitive, Contacts, User Content, Browsing/Search History, Purchases, Identifiers, Other Data): **Not collected**.
 
 ## The anonymous install ID: Identifiers → "Device ID" / "User ID"?
-Apple defines Device ID as a device-level ID such as IDFV or IDFA, and User ID as an account/identity-linked ID. The app generates a **random UUID** at first launch, stores it only locally and sends it with analytics events; it is not derived from the device, not shared across apps, and not connected to any identity.
+Apple defines Device ID as a device-level ID such as IDFV or IDFA, and User ID as an account/identity-linked ID. The app generates a **random UUID only after the user agrees to analytics** (none exists before or if they decline; "Reset data" deletes it), stores it only locally and sends it with analytics events; it is not derived from the device, not shared across apps, and not connected to any identity.
 
 - Strictly, Apple's guidance is about identifiers that identify a *user or device*. A per-install random ID used only to group events from one install is commonly declared as **not collected as an Identifier**, since the data is not linked to the user's identity.
 - **Conservative recommendation (use this):** the review risk of over-declaring is nil, while under-declaring can cause rejection or a later correction request. Additionally declare **Identifiers → Device ID**: collected, purposes **Analytics**, **not linked** to the user's identity, **not used for tracking**. If you want the minimal declaration instead, omit it; the app is still compliant as long as the ID is never tied to a person.

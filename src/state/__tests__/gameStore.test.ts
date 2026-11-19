@@ -23,7 +23,7 @@ jest.mock('../../words', () => ({
 }));
 jest.mock('../../analytics', () => {
   const handler = { get: (t: Record<string, jest.Mock>, k: string) => (t[k] ??= jest.fn()) };
-  return { ev: new Proxy({}, handler), clearDiagnostics: jest.fn() };
+  return { ev: new Proxy({}, handler), clearDiagnostics: jest.fn(), clearAnonId: jest.fn() };
 });
 
 const evm = ev as unknown as Record<string, jest.Mock>;

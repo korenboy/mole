@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-import { clearDiagnostics, ev } from '../analytics';
+import { clearAnonId, clearDiagnostics, ev } from '../analytics';
 import { useCustomWordsStore } from './useCustomWordsStore';
 import { useGameStore } from './useGameStore';
 import { useHistoryStore } from './useHistoryStore';
@@ -42,7 +42,7 @@ export function useHydrated(): boolean {
 
 /**
  * Clears all persisted data (players, setup, custom words, history, stats, sound/haptics/
- * analytics preferences) and any game in progress. Keeps language and onboarding state.
+ * analytics consent and the anonymous install ID) and any game in progress. Keeps language and onboarding state.
  */
 export function resetAllData(): void {
   useGameStore.getState().endGame({ report: false });
@@ -53,6 +53,7 @@ export function resetAllData(): void {
   useStatsStore.getState().reset();
   useSettingsStore.getState().resetAll();
   clearDiagnostics();
+  void clearAnonId();
   try {
     ev.dataReset();
   } catch {

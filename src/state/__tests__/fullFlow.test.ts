@@ -1,7 +1,7 @@
 import { createRng } from '../../engine';
 import { settings } from '../../engine/__tests__/fixtures';
 import type { GameSettings, Vote } from '../../engine';
-import { clearDiagnostics } from '../../analytics';
+import { clearAnonId, clearDiagnostics } from '../../analytics';
 import { __setGameRng, resetAllData, useGameStore, useHistoryStore, useStatsStore } from '..';
 
 /* eslint-disable @typescript-eslint/no-require-imports */
@@ -13,7 +13,7 @@ jest.mock('../../words', () => ({
 }));
 jest.mock('../../analytics', () => {
   const handler = { get: (t: Record<string, jest.Mock>, k: string) => (t[k] ??= jest.fn()) };
-  return { ev: new Proxy({}, handler), clearDiagnostics: jest.fn() };
+  return { ev: new Proxy({}, handler), clearDiagnostics: jest.fn(), clearAnonId: jest.fn() };
 });
 
 const g = () => useGameStore.getState();
@@ -158,5 +158,10 @@ describe('resetAllData', () => {
     (clearDiagnostics as jest.Mock).mockClear();
     resetAllData();
     expect(clearDiagnostics).toHaveBeenCalledTimes(1);
+  });
+  it('also deletes the anonymous install ID', () => {
+    (clearAnonId as jest.Mock).mockClear();
+    resetAllData();
+    expect(clearAnonId).toHaveBeenCalledTimes(1);
   });
 });

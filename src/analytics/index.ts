@@ -75,6 +75,7 @@ export {
   sanitize,
   setAnalyticsEnabled,
   setAnalyticsContext,
+  clearAnonId,
   isAnalyticsEnabled,
 } from './track';
 export { captureError, addNavigationBreadcrumb, wrapRootComponent } from './sentry';

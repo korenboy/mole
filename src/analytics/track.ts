@@ -38,6 +38,8 @@ let consentWaiters: (() => void)[] = [];
 let enabledCallbacks: (() => void)[] = [];
 let superProps: Props = {};
 let anonId: string | null = null;
+/** True once initTracking() has run: only then does a late opt-in create the ID and client itself. */
+let trackingInitialized = false;
 let language: string | undefined;
 
 function sanitizeValue(kind: PropKind, value: unknown): PropValue | undefined {
@@ -125,7 +127,14 @@ export function setAnalyticsEnabled(value: boolean): void {
   }
   setSentryEnabled(value);
   try {
-    const r = value ? provider.optIn() : provider.optOut();
+    let r: void | Promise<void> | undefined;
+    if (!value) r = provider.optOut();
+    else if (trackingInitialized) {
+      // Late opt-in (consent screen or Settings): the install ID is created now, never before.
+      if (!anonId) anonId = createAnonId();
+      r = provider.optIn(anonId);
+    }
+    // else: initTracking() has not run yet; it creates the ID and client if still opted in.
     if (r && typeof (r as Promise<void>).catch === 'function') (r as Promise<void>).catch(() => {});
   } catch {
     // ignore
@@ -171,15 +180,30 @@ export function getProvider(): AnalyticsProvider {
   return provider;
 }
 
+/** New random install ID, persisted in the background. Only called once the user has agreed. */
+function createAnonId(): string {
+  const fresh = randomUUID();
+  AsyncStorage.setItem(ANON_ID_KEY, fresh).catch(() => {});
+  return fresh;
+}
+
 async function loadAnonId(): Promise<string> {
   try {
     const existing = await AsyncStorage.getItem(ANON_ID_KEY);
     if (existing) return existing;
-    const fresh = randomUUID();
-    await AsyncStorage.setItem(ANON_ID_KEY, fresh);
-    return fresh;
   } catch {
-    return randomUUID();
+    // fall through to a fresh ID
+  }
+  return createAnonId();
+}
+
+/** Forget the install ID (memory and storage), e.g. on "Reset data". A new one is made on re-consent. */
+export async function clearAnonId(): Promise<void> {
+  anonId = null;
+  try {
+    await AsyncStorage.removeItem(ANON_ID_KEY);
+  } catch {
+    // ignore
   }
 }
 
@@ -202,7 +226,8 @@ function buildSuperProps(): Props {
 /** Load anon id, build super props and initialise the configured provider. */
 export async function initTracking(): Promise<void> {
   try {
-    anonId = await loadAnonId();
+    // No install ID exists (or is read) before the user has agreed.
+    if (enabled) anonId = await loadAnonId();
     superProps = buildSuperProps();
     const key = process.env.EXPO_PUBLIC_POSTHOG_KEY;
     if (key) {
@@ -211,6 +236,8 @@ export async function initTracking(): Promise<void> {
     }
     // `enabled` is already the stored choice here (initMonitoring waits for consent), so an
     // opted-out install never identifies or captures anything.
+    trackingInitialized = true;
+    if (enabled && !anonId) anonId = createAnonId(); // consent landed during the await above
     await provider.init({ anonId, superProps, enabled });
     if (!enabled) await provider.optOut();
   } catch {
@@ -227,5 +254,6 @@ export function __resetTrackingForTests(): void {
   enabledCallbacks = [];
   superProps = {};
   anonId = null;
+  trackingInitialized = false;
   language = undefined;
 }

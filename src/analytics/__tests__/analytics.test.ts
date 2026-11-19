@@ -7,6 +7,9 @@ import {
   setAnalyticsEnabled,
   setProvider,
   initTracking,
+  getAnonId,
+  clearAnonId,
+  ANON_ID_KEY,
   isAnalyticsEnabled,
   isConsentResolved,
   whenConsentResolved,
@@ -63,7 +66,7 @@ function makeProvider() {
     init: jest.fn<() => void>(),
     capture: jest.fn<(n: string, props: unknown) => void>(),
     setSuperProps: jest.fn<() => void>(),
-    optIn: jest.fn<() => void>(),
+    optIn: jest.fn<(id: string) => void>(),
     optOut: jest.fn<() => void>(),
   };
   return p as typeof p & AnalyticsProvider;
@@ -139,7 +142,7 @@ describe('no free text', () => {
 });
 
 describe('disabled mode', () => {
-  it('sends nothing to the provider and keeps only crash events locally', () => {
+  it('sends nothing to the provider and keeps only crash events locally', async () => {
     const p = makeProvider();
     setProvider(p);
     setAnalyticsEnabled(false);
@@ -148,8 +151,9 @@ describe('disabled mode', () => {
     track('error_shown', { screen: 'home', code: 'render_error' });
     expect(p.capture).not.toHaveBeenCalled();
     expect(getDiagnostics().map((e) => e.name)).toEqual(['error_shown']);
+    await initTracking(); // a late opt-in goes straight to the provider only once tracking is initialised
     setAnalyticsEnabled(true);
-    expect(p.optIn).toHaveBeenCalled();
+    expect(p.optIn).toHaveBeenCalledWith(expect.stringMatching(/^[0-9a-f-]{36}$/));
     track('home_new_game', {});
     expect(p.capture).toHaveBeenCalledTimes(1);
   });
@@ -339,6 +343,55 @@ describe('opt-in consent', () => {
     expect(Sentry.init).not.toHaveBeenCalled();
     captureError(new Error('x'), { code: 'unknown' });
     expect(Sentry.captureException).not.toHaveBeenCalled();
+  });
+
+  it('creates no install ID before consent: none for a decliner or an unanswered install', async () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const AS = require('@react-native-async-storage/async-storage') as {
+      getItem: (k: string) => Promise<string | null>;
+      removeItem: (k: string) => Promise<void>;
+    };
+    await AS.removeItem(ANON_ID_KEY);
+    setAnalyticsEnabled(false);
+    await initTracking();
+    setAnalyticsEnabled(false); // "Not now"
+    await new Promise((r) => setTimeout(r, 10));
+    expect(getAnonId()).toBeNull();
+    expect(await AS.getItem(ANON_ID_KEY)).toBeNull();
+    expect(PH).not.toHaveBeenCalled();
+  });
+
+  it('late consent creates the ID, stores it and identifies the client with it', async () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const AS = require('@react-native-async-storage/async-storage') as {
+      getItem: (k: string) => Promise<string | null>;
+      removeItem: (k: string) => Promise<void>;
+    };
+    await AS.removeItem(ANON_ID_KEY);
+    setAnalyticsEnabled(false);
+    await initTracking();
+    expect(getAnonId()).toBeNull();
+    setAnalyticsEnabled(true); // consent screen or the Settings switch
+    await new Promise((r) => setTimeout(r, 10));
+    const id = getAnonId();
+    expect(id).toMatch(/^[0-9a-f-]{36}$/);
+    expect(await AS.getItem(ANON_ID_KEY)).toBe(id);
+    const client = PH.mock.results[0]?.value as { identify: jest.Mock };
+    expect(client.identify).toHaveBeenCalledWith(id);
+    expect(PH).toHaveBeenCalledTimes(1);
+  });
+
+  it('clearAnonId (Reset data) removes the ID from memory and storage', async () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const AS = require('@react-native-async-storage/async-storage') as {
+      getItem: (k: string) => Promise<string | null>;
+    };
+    setAnalyticsEnabled(true);
+    await initTracking();
+    expect(getAnonId()).not.toBeNull();
+    await clearAnonId();
+    expect(getAnonId()).toBeNull();
+    expect(await AS.getItem(ANON_ID_KEY)).toBeNull();
   });
 
   it('app_open / app_first_open go out only at the moment of agreement', async () => {

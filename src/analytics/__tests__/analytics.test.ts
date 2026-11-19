@@ -199,20 +199,38 @@ describe('fail-closed cold start (opt-out)', () => {
     expect(resolved).toBe(true);
   });
 
-  it('opted-out start: PostHog never opts in or identifies, Sentry never starts', async () => {
+  it('opted-out start: the PostHog constructor is never called, Sentry never starts', async () => {
     setAnalyticsEnabled(false);
     await initTracking();
+    track('screen_viewed', { screen: 'home' });
+    expect(PostHog as unknown as jest.Mock).not.toHaveBeenCalled(); // no client, no network
+    expect(Sentry.init).not.toHaveBeenCalled();
+  });
+
+  it('opting in later creates the client once, identifies, and captures', async () => {
+    setAnalyticsEnabled(false);
+    await initTracking();
+    expect(PostHog as unknown as jest.Mock).not.toHaveBeenCalled();
+    setAnalyticsEnabled(true);
+    await Promise.resolve();
+    expect(PostHog as unknown as jest.Mock).toHaveBeenCalledTimes(1);
     const client = (PostHog as unknown as jest.Mock).mock.results[0]?.value as {
       identify: jest.Mock;
       capture: jest.Mock;
     };
-    expect((PostHog as unknown as jest.Mock).mock.calls[0]?.[1]).toMatchObject({
-      defaultOptIn: false,
-    });
-    expect(client.identify).not.toHaveBeenCalled();
-    track('screen_viewed', { screen: 'home' });
-    expect(client.capture).not.toHaveBeenCalled();
-    expect(Sentry.init).not.toHaveBeenCalled();
+    expect(client.identify).toHaveBeenCalledTimes(1);
+    track('home_new_game', {});
+    expect(client.capture).toHaveBeenCalledTimes(1);
+  });
+
+  it('opted-in start creates the client and identifies once', async () => {
+    setAnalyticsEnabled(true);
+    await initTracking();
+    expect(PostHog as unknown as jest.Mock).toHaveBeenCalledTimes(1);
+    const client = (PostHog as unknown as jest.Mock).mock.results[0]?.value as {
+      identify: jest.Mock;
+    };
+    expect(client.identify).toHaveBeenCalledTimes(1);
   });
 
   it('initMonitoring waits for consent and sends no app_open/first_open when opted out', async () => {
@@ -237,17 +255,15 @@ describe('fail-closed cold start (opt-out)', () => {
     expect(PostHog as unknown as jest.Mock).not.toHaveBeenCalled();
     tr!.setAnalyticsEnabled(false);
     await pending;
-    const client = (PostHog as unknown as jest.Mock).mock.results[0]?.value as {
-      identify: jest.Mock;
-      capture: jest.Mock;
-    };
-    expect(client.identify).not.toHaveBeenCalled();
-    expect(client.capture).not.toHaveBeenCalled();
+    expect(PostHog as unknown as jest.Mock).not.toHaveBeenCalled();
     expect(await AS.getItem('mole.analytics.firstOpenDone')).toBeNull();
     expect(Sentry.init).not.toHaveBeenCalled();
   });
 
   it('Sentry follows the toggle: init on opt-in, no tracing, close + drop on opt-out', () => {
+    setAnalyticsEnabled(false); // earlier tests may have left Sentry running (module state)
+    (Sentry.init as jest.Mock).mockClear();
+    (Sentry.close as jest.Mock).mockClear();
     setAnalyticsEnabled(true);
     expect(Sentry.init).toHaveBeenCalledTimes(1);
     const cfg = (Sentry.init as jest.Mock).mock.calls[0]?.[0] as {

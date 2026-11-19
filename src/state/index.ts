@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-import { ev } from '../analytics';
+import { clearDiagnostics, ev } from '../analytics';
 import { useCustomWordsStore } from './useCustomWordsStore';
 import { useGameStore } from './useGameStore';
 import { useHistoryStore } from './useHistoryStore';
@@ -52,6 +52,7 @@ export function resetAllData(): void {
   useHistoryStore.getState().reset();
   useStatsStore.getState().reset();
   useSettingsStore.getState().resetAll();
+  clearDiagnostics();
   try {
     ev.dataReset();
   } catch {

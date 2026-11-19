@@ -69,7 +69,7 @@ Source of truth: `src/analytics/events.ts` (`EVENT_SCHEMA`). Helpers: `ev.<camel
 - Everything is a no-op without `EXPO_PUBLIC_POSTHOG_KEY` / `EXPO_PUBLIC_SENTRY_DSN`.
 
 ## Toggle
-Fail-closed: `enabled` starts `false` and nothing is sent, identified or logged until the persisted choice is applied with `setAnalyticsEnabled()` (done in `_layout.tsx` as soon as the settings store rehydrates). `initMonitoring()` waits for that (`whenConsentResolved()`), `useScreenTracking(ready)` is gated by `hydrated`, and PostHog is created with `defaultOptIn: enabled` and only identifies when opted in.
+Fail-closed: `enabled` starts `false` and nothing is sent, identified or logged until the persisted choice is applied with `setAnalyticsEnabled()` (done in `_layout.tsx` as soon as the settings store rehydrates). `initMonitoring()` waits for that (`whenConsentResolved()`), `useScreenTracking(ready)` is gated by `hydrated`, and the PostHog client is created lazily and only while opted in (its constructor fetches remote config / flags), so an opted-out install makes no PostHog request; `optIn()` creates it and identifies.
 
 `setAnalyticsEnabled(false)` calls PostHog `optOut()`, closes Sentry (`Sentry.close()`; `beforeSend`, breadcrumbs and `captureError` drop everything at once) and stops local logging of everything except crash-related diagnostics (`error_shown`, `storage_error`, error diagnostics, which stay on the device). `setAnalyticsEnabled(true)` opts PostHog in and (re)starts Sentry. The single "Share anonymous usage" switch therefore controls both analytics and crash reports; the privacy policy says so. Sentry performance tracing is off (`tracesSampleRate: 0`).
 
@@ -80,7 +80,7 @@ Fail-closed: `enabled` starts `false` and nothing is sent, identified or logged 
 `EXPO_PUBLIC_POSTHOG_KEY`, `EXPO_PUBLIC_POSTHOG_HOST` (default `https://eu.i.posthog.com`), `EXPO_PUBLIC_SENTRY_DSN`.
 
 ## Sentry setup
-- `app.json` plugin (store agent): `["@sentry/react-native/expo", { "organization": "<org>", "project": "<project>" }]`.
+- Config plugin in `app.config.ts` (`plugins` array): `["@sentry/react-native/expo", { "organization": "<org>", "project": "<project>" }]`.
 - EAS env vars (secret): `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT`; source maps/debug symbols upload during `eas build`.
 - Metro: `getSentryExpoConfig(__dirname)` from `@sentry/react-native/metro` in `metro.config.js` (recommended for debug ids).
 - Unhandled promise rejections and uncaught JS errors are captured by Sentry RN defaults while Sentry is running (opted in); `initSentry()` only installs a local `ErrorUtils` handler fallback that logs to diagnostics and chains to the previous handler, and Sentry itself starts through `setSentryEnabled(true)`.

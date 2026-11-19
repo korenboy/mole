@@ -1,6 +1,7 @@
 import { createRng } from '../../engine';
 import { settings } from '../../engine/__tests__/fixtures';
 import type { GameSettings, Vote } from '../../engine';
+import { clearDiagnostics } from '../../analytics';
 import { __setGameRng, resetAllData, useGameStore, useHistoryStore, useStatsStore } from '..';
 
 /* eslint-disable @typescript-eslint/no-require-imports */
@@ -12,7 +13,7 @@ jest.mock('../../words', () => ({
 }));
 jest.mock('../../analytics', () => {
   const handler = { get: (t: Record<string, jest.Mock>, k: string) => (t[k] ??= jest.fn()) };
-  return { ev: new Proxy({}, handler) };
+  return { ev: new Proxy({}, handler), clearDiagnostics: jest.fn() };
 });
 
 const g = () => useGameStore.getState();
@@ -151,3 +152,11 @@ function revealAllCards(n: number): void {
   expect(g().phase).toBe('discussion');
   expect(g().revealCard()).toBe(false);
 }
+
+describe('resetAllData', () => {
+  it('also clears the local diagnostics log', () => {
+    (clearDiagnostics as jest.Mock).mockClear();
+    resetAllData();
+    expect(clearDiagnostics).toHaveBeenCalledTimes(1);
+  });
+});

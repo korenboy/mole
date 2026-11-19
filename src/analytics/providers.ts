@@ -31,11 +31,11 @@ export function createPostHogProvider(apiKey: string, host: string): AnalyticsPr
   let client: PostHog | null = null;
   let superProps: Props = {};
   let id: string | null = null;
-  return {
-    name: 'posthog',
-    init({ anonId, superProps: initial, enabled }) {
-      superProps = initial;
-      id = anonId;
+
+  // The PostHog constructor itself fetches remote config / feature flags, so the client is created
+  // lazily and only while the user is opted in. An opted-out install makes no PostHog request.
+  function ensureClient(): PostHog {
+    if (!client) {
       client = new PostHog(apiKey, {
         host,
         // Privacy: no autocapture of touches/text, no replay, no surveys, no lifecycle autocapture.
@@ -43,12 +43,20 @@ export function createPostHogProvider(apiKey: string, host: string): AnalyticsPr
         disableSurveys: true,
         captureAppLifecycleEvents: false,
         disableGeoip: true,
-        // Opted-out installs must not capture or identify until optIn() is called.
-        defaultOptIn: enabled,
         flushAt: 10,
         flushInterval: 15000,
       });
-      if (enabled) void client.identify(anonId);
+      if (id) void client.identify(id);
+    }
+    return client;
+  }
+
+  return {
+    name: 'posthog',
+    init({ anonId, superProps: initial, enabled }) {
+      superProps = initial;
+      id = anonId;
+      if (enabled) ensureClient();
     },
     capture(name, props) {
       client?.capture(name, { ...superProps, ...props });
@@ -57,8 +65,9 @@ export function createPostHogProvider(apiKey: string, host: string): AnalyticsPr
       superProps = { ...superProps, ...props };
     },
     async optIn() {
-      await client?.optIn();
-      if (id) void client?.identify(id);
+      if (!id) return; // init() has not run yet; it will create the client if still opted in
+      const c = ensureClient();
+      await c.optIn();
     },
     optOut() {
       return client?.optOut();

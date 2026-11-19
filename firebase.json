@@ -1,6 +1,6 @@
 {
   "hosting": {
-    "site": "mole-legal",
+    "site": "mole-legal-koren",
     "public": "store/web",
     "cleanUrls": true,
     "trailingSlash": true,

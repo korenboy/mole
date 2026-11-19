@@ -37,7 +37,7 @@ Do the steps in order. Commands run in the project folder in Terminal. "ASC" = A
 ## D. App Store Connect record
 
 13. ASC → Apps → **+ New App**: Platform iOS; Name `Mole – Find the Spy`; Primary language **English (U.S.)**; Bundle ID = the one from step 2 (register it first at developer.apple.com → Identifiers if it is missing; `eas build` can also create it); SKU e.g. `mole-ios-001`; Full access. After creation copy the numeric **Apple ID** (App Information) into `eas.json` `ascAppId`, and your **Team ID** (developer.apple.com → Membership) into `appleTeamId`.
-14. Host the web pages (needed before submission) with **Firebase Hosting**, as an additional site in your existing Firebase project: `firebase hosting:sites:create mole-legal --project <your-project-id>` then `firebase deploy --only hosting --project <your-project-id>` from this folder (`firebase.json` serves `store/web`). Open `https://mole-legal.web.app/privacy/` and `/support/` to verify. If `mole-legal` is taken, pick another site id and update it in `firebase.json`, `src/config/links.ts` and `store/metadata/en.md`.
+14. Host the web pages (needed before submission) with **Firebase Hosting**, in the Firebase project `mole-legal-koren` (its default site is `mole-legal-koren`, so no `sites:create` is needed): `firebase deploy --only hosting --project mole-legal-koren` from this folder (`firebase.json` serves `store/web`). Open `https://mole-legal-koren.web.app/privacy/` and `/support/` to verify. The site id is set in `firebase.json`; the public URLs live in `src/config/links.ts` and `store/metadata/en.md`.
 
 ## E. Build and submit
 

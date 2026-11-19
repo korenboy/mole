@@ -1,6 +1,6 @@
 # Privacy Policy – Mole
 
-**Effective date:** 2026-11-11 · **Developer:** Koren Apps · **Contact:** korenapps.support@gmail.com
+**Effective date:** 2026-11-19 · **Developer:** Koren Apps · **Contact:** korenapps.support@gmail.com
 
 Hosted copy: `store/web/privacy/index.html` (publish it and use that URL in App Store Connect). Keep both in sync.
 
@@ -15,7 +15,7 @@ Player names, custom words, game settings, scores and all-time stats are stored 
 ### What we collect
 
 1. **Anonymous usage analytics (PostHog).** Events such as which screens were viewed, that a game was started or finished, and counts and choices of game settings (for example number of players, category, difficulty, language, whether the timer was on). Each event carries an anonymous, randomly generated install ID that is not linked to your name, email, account or any other identity, plus basic device information: device model, operating system version, app version and language.
-2. **Crash and performance reports (Sentry).** If the app crashes or hits an error, we receive diagnostic data: the error and stack trace, device model, OS and app version, and basic performance timings, with the same kind of anonymous install ID.
+2. **Crash reports (Sentry).** If the app crashes or hits an error, we receive diagnostic data: the error and stack trace, device model, OS and app version, with no install ID, name or game content attached. They are collected only while "Share anonymous usage" is on.
 
 ### What we never collect
 
@@ -27,14 +27,13 @@ The app shows no ads. We do not track you across other companies' apps or websit
 
 ### Your choices
 
-- **Analytics:** Settings → Share anonymous usage (on by default). Turning it off stops sending usage analytics.
-- **Crash reports:** Crash reports remain active even when the analytics toggle is off, because they are used only to find and fix crashes and contain no names or game content. They stay anonymous. If you want them off as well, contact us and we will help (for example by providing a build without crash reporting).
+- **Analytics and crash reports:** Settings → Share anonymous usage (on by default). Turning it off stops sending both usage analytics and crash reports, with immediate effect.
 - You can delete all local data from Settings → Reset, or by deleting the app. Because the data we hold is anonymous and not linked to you, we generally cannot look up or delete a particular person's events; email us your approximate usage period and the app's install ID (shown in Settings if available) and we will do our best to remove it.
 
 ### Service providers (data processors) and locations
 
 - **PostHog** – product analytics. Data is hosted in PostHog Cloud EU (Frankfurt, eu.i.posthog.com). The same PostHog project is shared with other apps by the same developer; data is separated by an app identifier and contains no personal information.
-- **Sentry** – crash and performance reports. Data is hosted in Sentry's US region.
+- **Sentry** – crash reports. Data is hosted in Sentry's US region.
   These providers process data on our behalf under their own security and privacy terms. Data may therefore be processed in the United States.
 
 ### Retention
@@ -65,7 +64,7 @@ korenapps.support@gmail.com
 
 # מדיניות פרטיות – חפרפרת
 
-**תאריך תחולה:** 2026-11-11 · **מפתח:** Koren Apps · **יצירת קשר:** korenapps.support@gmail.com
+**תאריך תחולה:** 2026-11-19 · **מפתח:** Koren Apps · **יצירת קשר:** korenapps.support@gmail.com
 
 חפרפרת ("האפליקציה") היא משחק מסיבה להעברת הטלפון, שפועל ללא אינטרנט. בנינו אותה כך שתאסוף כמה שפחות מידע. להלן בדיוק מה נאסף.
 
@@ -76,7 +75,7 @@ korenapps.support@gmail.com
 ### מה אנחנו אוספים
 
 1. **נתוני שימוש אנונימיים (PostHog).** אירועים כמו אילו מסכים נצפו, שמשחק התחיל או הסתיים, וכמות ובחירות של הגדרות משחק (למשל מספר שחקנים, קטגוריה, רמת קושי, שפה, והאם הטיימר פעיל). לכל אירוע מצורף מזהה התקנה אנונימי שנוצר באופן אקראי ואינו קשור לשם, לאימייל, לחשבון או לכל זהות אחרת, וכן מידע בסיסי על המכשיר: דגם, גרסת מערכת הפעלה, גרסת אפליקציה ושפה.
-2. **דוחות קריסה וביצועים (Sentry).** אם האפליקציה קורסת או נתקלת בשגיאה, אנחנו מקבלים נתוני אבחון: השגיאה ו-stack trace, דגם המכשיר, מערכת ההפעלה וגרסת האפליקציה, ומדדי ביצועים בסיסיים, עם אותו סוג של מזהה התקנה אנונימי.
+2. **דוחות קריסה (Sentry).** אם האפליקציה קורסת או נתקלת בשגיאה, אנחנו מקבלים נתוני אבחון: השגיאה ו-stack trace, דגם המכשיר, מערכת ההפעלה וגרסת האפליקציה, ללא מזהה התקנה, שם או תוכן משחק. הם נאספים רק כשהאפשרות "שיתוף נתוני שימוש אנונימיים" פעילה.
 
 ### מה אנחנו לעולם לא אוספים
 
@@ -88,14 +87,13 @@ korenapps.support@gmail.com
 
 ### האפשרויות שלכם
 
-- **ניתוח שימוש:** הגדרות ← ניתוח שימוש (פעיל כברירת מחדל). כיבוי מפסיק את שליחת נתוני השימוש.
-- **דוחות קריסה:** דוחות הקריסה נשארים פעילים גם כשהמתג כבוי, כי הם משמשים רק לאיתור ותיקון קריסות ואינם כוללים שמות או תוכן משחק. הם נשארים אנונימיים. אם תרצו לכבות גם אותם, פנו אלינו ונעזור.
+- **נתוני שימוש ודוחות קריסה:** הגדרות ← שיתוף נתוני שימוש אנונימיים (פעיל כברירת מחדל). כיבוי מפסיק את שליחת נתוני השימוש וגם את דוחות הקריסה, באופן מיידי.
 - אפשר למחוק את כל הנתונים המקומיים דרך הגדרות ← איפוס, או על ידי מחיקת האפליקציה. מאחר שהנתונים שבידינו אנונימיים ואינם מקושרים אליכם, בדרך כלל איננו יכולים לאתר או למחוק אירועים של אדם מסוים; כתבו לנו את תקופת השימוש המשוערת ומזהה ההתקנה (אם מוצג בהגדרות) ונעשה כמיטב יכולתנו.
 
 ### ספקי שירות (מעבדי מידע) ומיקומים
 
 - **PostHog** – ניתוח שימוש. הנתונים מאוחסנים בענן האירופי של PostHog (פרנקפורט, eu.i.posthog.com). אותו פרויקט PostHog משותף לאפליקציות נוספות של אותו מפתח; הנתונים מופרדים לפי מזהה אפליקציה ואינם כוללים מידע אישי.
-- **Sentry** – דוחות קריסה וביצועים. הנתונים מאוחסנים באזור ארה"ב של Sentry.
+- **Sentry** – דוחות קריסה. הנתונים מאוחסנים באזור ארה"ב של Sentry.
   ספקים אלו מעבדים מידע מטעמנו לפי תנאי האבטחה והפרטיות שלהם. לכן ייתכן שהמידע יעובד בארצות הברית.
 
 ### שמירת מידע

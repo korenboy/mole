@@ -1,5 +1,5 @@
 import React, { Component, type ErrorInfo, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { I18nManager, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import type { ScreenName } from './ids';
@@ -8,6 +8,8 @@ import { track } from './track';
 
 function Fallback({ onRetry }: { onRetry: () => void }) {
   const { t } = useTranslation();
+  // Read directly from I18nManager: this boundary must work even if the i18n layer failed.
+  const dir = { writingDirection: I18nManager.isRTL ? ('rtl' as const) : ('ltr' as const) };
   const goHome = () => {
     try {
       router.replace('/home');
@@ -18,11 +20,11 @@ function Fallback({ onRetry }: { onRetry: () => void }) {
   };
   return (
     <View style={styles.container} accessibilityRole="alert">
-      <Text style={styles.title} accessibilityRole="header">
+      <Text style={[styles.title, dir]} accessibilityRole="header">
         {t('errors.title', { defaultValue: 'Something went wrong' })}
       </Text>
-      <Text style={styles.message}>
-        {t('errors.message', { defaultValue: 'An unexpected error occurred. Please try again.' })}
+      <Text style={[styles.message, dir]}>
+        {t('errors.message', { defaultValue: 'An unexpected error occurred. You can try again.' })}
       </Text>
       <Pressable
         style={[styles.button, styles.primary]}
@@ -30,15 +32,19 @@ function Fallback({ onRetry }: { onRetry: () => void }) {
         accessibilityRole="button"
         accessibilityLabel={t('errors.retry', { defaultValue: 'Try again' })}
       >
-        <Text style={styles.buttonText}>{t('errors.retry', { defaultValue: 'Try again' })}</Text>
+        <Text style={[styles.buttonText, dir]}>
+          {t('errors.retry', { defaultValue: 'Try again' })}
+        </Text>
       </Pressable>
       <Pressable
         style={[styles.button, styles.secondary]}
         onPress={goHome}
         accessibilityRole="button"
-        accessibilityLabel={t('errors.home', { defaultValue: 'Go home' })}
+        accessibilityLabel={t('errors.home', { defaultValue: 'Back to home' })}
       >
-        <Text style={styles.buttonText}>{t('errors.home', { defaultValue: 'Go home' })}</Text>
+        <Text style={[styles.buttonText, dir]}>
+          {t('errors.home', { defaultValue: 'Back to home' })}
+        </Text>
       </Pressable>
     </View>
   );

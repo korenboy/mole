@@ -21,6 +21,14 @@ import { useHydrated, useSettingsStore } from '@/state';
 import { colors, useAppFonts } from '@/theme';
 
 void SplashScreen.preventAutoHideAsync();
+
+// Fail-closed analytics/crash reporting: nothing is sent until the persisted choice is read. The
+// settings store is applied as soon as it rehydrates, and initMonitoring() waits for that.
+function applyStoredConsent(): void {
+  setAnalyticsEnabled(useSettingsStore.getState().analyticsEnabled);
+}
+if (useSettingsStore.persist.hasHydrated()) applyStoredConsent();
+else useSettingsStore.persist.onFinishHydration(applyStoredConsent);
 void initMonitoring();
 
 function RootLayout() {
@@ -28,7 +36,7 @@ function RootLayout() {
   const [fontsLoaded, fontError] = useAppFonts();
   const [i18nReady, setI18nReady] = useState(false);
 
-  useScreenTracking();
+  useScreenTracking(hydrated);
   useAppStateTracking();
 
   // i18n init once stores are hydrated (needs the saved language).
@@ -36,9 +44,8 @@ function RootLayout() {
     if (!hydrated || i18nReady) return;
     let cancelled = false;
     void (async () => {
-      const { language, analyticsEnabled } = useSettingsStore.getState();
+      const { language } = useSettingsStore.getState();
       const lng = initI18n(language);
-      setAnalyticsEnabled(analyticsEnabled);
       setAnalyticsContext({ language: lng });
       if (language) {
         try {

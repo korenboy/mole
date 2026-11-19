@@ -129,8 +129,10 @@ export default function Settings() {
             description={t('settings.analyticsDisclosure')}
             value={analyticsEnabled}
             onValueChange={(v) => {
-              ev.settingsChanged({ key: 'analytics', enabled: v });
+              // Apply first (the root layout subscription calls setAnalyticsEnabled synchronously),
+              // so opting out sends nothing and opting back in records the change.
               useSettingsStore.getState().setAnalyticsEnabled(v);
+              ev.settingsChanged({ key: 'analytics', enabled: v });
             }}
           />
         </Card>

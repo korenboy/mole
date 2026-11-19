@@ -45,7 +45,7 @@ export function useHydrated(): boolean {
  * analytics preferences) and any game in progress. Keeps language and onboarding state.
  */
 export function resetAllData(): void {
-  useGameStore.getState().endGame();
+  useGameStore.getState().endGame({ report: false });
   usePlayersStore.getState().reset();
   useSetupStore.getState().reset();
   useCustomWordsStore.getState().reset();

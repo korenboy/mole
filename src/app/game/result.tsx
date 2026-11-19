@@ -15,7 +15,7 @@ import {
   useGamePhaseGuard,
   useTapGuard,
 } from '@/components';
-import type { CategoryId } from '@/engine';
+import { SCORING, type CategoryId } from '@/engine';
 import { useGameStore } from '@/state';
 import { colors, spacing } from '@/theme';
 import { getCategoryName } from '@/words';
@@ -140,6 +140,7 @@ export default function Result() {
                       (round?.spyIndices.length ?? 0) > 1
                       ? 'outcomes.spy_caught_guessed.bodyTeam'
                       : `outcomes.${lastResult.outcome}.body`,
+                    { points: SCORING.spyCaughtGuessed },
                   )}
                 </AppText>
               </Animated.View>

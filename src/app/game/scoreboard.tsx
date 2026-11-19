@@ -14,6 +14,7 @@ import {
   useGamePhaseGuard,
   useTapGuard,
 } from '@/components';
+import { SCORING } from '@/engine';
 import { ltrIsolate } from '@/i18n';
 import { useGameStore } from '@/state';
 import { colors, MIN_TARGET, radii, spacing } from '@/theme';
@@ -67,7 +68,7 @@ export default function Scoreboard() {
   const doChange = () => {
     ev.changeSettingsClicked({ round_number: roundNumber });
     setConfirm(null);
-    leaveTo('/setup', () => useGameStore.getState().endGame());
+    leaveTo('/setup', () => useGameStore.getState().endGame({ report: false }));
   };
 
   return (
@@ -118,6 +119,7 @@ export default function Scoreboard() {
               lastResult.outcome === 'spy_caught_guessed' && (round?.spyIndices.length ?? 0) > 1
                 ? 'outcomes.spy_caught_guessed.bodyTeam'
                 : `outcomes.${lastResult.outcome}.body`,
+              { points: SCORING.spyCaughtGuessed },
             )}
           </AppText>
         </Card>

@@ -203,8 +203,8 @@
     },
     "spy_caught_guessed": {
       "title": "Caught, but stole the win!",
-      "body": "The mole guessed the word and scores 2 points.",
-      "bodyTeam": "The mole guessed the word. The mole scores 2 points, a partner scores 1."
+      "body": "The mole guessed the word and scores {{points}} points.",
+      "bodyTeam": "The mole guessed the word. The mole scores {{points}} points, a partner scores 1."
     },
     "spy_caught_failed": {
       "title": "The mole is out",
@@ -253,7 +253,7 @@
     "sound": "Sound effects",
     "haptics": "Vibration feedback",
     "analytics": "Share anonymous usage",
-    "analyticsDisclosure": "Anonymous usage stats and crash reports help us improve. No names or words are ever sent.",
+    "analyticsDisclosure": "Anonymous usage stats and crash reports help us improve. Turning this off stops both. No names or words are ever sent.",
     "howTo": "How to play",
     "customWords": "My words",
     "privacy": "Privacy policy",

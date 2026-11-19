@@ -27,14 +27,14 @@ footer{color:var(--muted);font-size:.85rem;text-align:center}
 <nav><a href="#en">English</a><a href="#he">עברית</a><a href="../support/">Support</a></nav>
 <section id="en" lang="en" dir="ltr">
 <h1>Privacy Policy – Mole</h1>
-<p><strong>Effective date:</strong> 2026-11-11 · <strong>Developer:</strong> Koren Apps · <strong>Contact:</strong> <a href="mailto:korenapps.support@gmail.com">korenapps.support@gmail.com</a></p>
+<p><strong>Effective date:</strong> 2026-11-19 · <strong>Developer:</strong> Koren Apps · <strong>Contact:</strong> <a href="mailto:korenapps.support@gmail.com">korenapps.support@gmail.com</a></p>
 <p>Mole ("the app") is an offline pass-and-play party game. We built it to collect as little data as possible. This policy explains exactly what that is.</p>
 <h3>What stays on your phone</h3>
 <p>Player names, custom words, game settings, scores and all-time stats are stored only on your device. They are never uploaded to us or to any third party. Deleting the app deletes them.</p>
 <h3>What we collect</h3>
 <ol>
 <li><strong>Anonymous usage analytics (PostHog).</strong> Events such as which screens were viewed, that a game was started or finished, and counts and choices of game settings (for example number of players, category, difficulty, language, whether the timer was on). Each event carries an anonymous, randomly generated install ID that is not linked to your name, email, account or any other identity, plus basic device information: device model, operating system version, app version and language.</li>
-<li><strong>Crash and performance reports (Sentry).</strong> If the app crashes or hits an error, we receive diagnostic data: the error and stack trace, device model, OS and app version, and basic performance timings, with the same kind of anonymous install ID.</li>
+<li><strong>Crash reports (Sentry).</strong> If the app crashes or hits an error, we receive diagnostic data: the error and stack trace, device model, OS and app version, with no install ID, name or game content attached. They are collected only while "Share anonymous usage" is on.</li>
 </ol>
 <h3>What we never collect</h3>
 <p>Names typed into the game, custom words, contacts, photos, microphone or camera data, location, your email or phone number, or the advertising identifier (IDFA). The app has no accounts.</p>
@@ -42,14 +42,13 @@ footer{color:var(--muted);font-size:.85rem;text-align:center}
 <p>The app shows no ads. We do not track you across other companies' apps or websites, we do not share data with advertisers or data brokers, and we do not sell data. Because of this the app does not show the App Tracking Transparency prompt.</p>
 <h3>Your choices</h3>
 <ul>
-<li><strong>Analytics:</strong> Settings → Share anonymous usage (on by default). Turning it off stops sending usage analytics.</li>
-<li><strong>Crash reports:</strong> Crash reports remain active even when the analytics toggle is off, because they are used only to find and fix crashes and contain no names or game content. They stay anonymous. If you want them off as well, contact us and we will help (for example by providing a build without crash reporting).</li>
+<li><strong>Analytics and crash reports:</strong> Settings → Share anonymous usage (on by default). Turning it off stops sending both usage analytics and crash reports, with immediate effect.</li>
 <li>You can delete all local data from Settings → Reset, or by deleting the app. Because the data we hold is anonymous and not linked to you, we generally cannot look up or delete a particular person's events; email us your approximate usage period and the app's install ID (shown in Settings if available) and we will do our best to remove it.</li>
 </ul>
 <h3>Service providers (data processors) and locations</h3>
 <ul>
 <li><strong>PostHog</strong> – product analytics. Data is hosted in PostHog Cloud EU (Frankfurt, eu.i.posthog.com). The same PostHog project is shared with other apps by the same developer; data is separated by an app identifier and contains no personal information.</li>
-<li><strong>Sentry</strong> – crash and performance reports. Data is hosted in Sentry's US region.</li>
+<li><strong>Sentry</strong> – crash reports. Data is hosted in Sentry's US region.</li>
 </ul>
 <p>These providers process data on our behalf under their own security and privacy terms. Data may therefore be processed in the United States.</p>
 <h3>Retention</h3>
@@ -65,14 +64,14 @@ footer{color:var(--muted);font-size:.85rem;text-align:center}
 </section>
 <section id="he" lang="he" dir="rtl">
 <h1>מדיניות פרטיות – חפרפרת</h1>
-<p><strong>תאריך תחולה:</strong> 2026-11-11 · <strong>מפתח:</strong> Koren Apps · <strong>יצירת קשר:</strong> <a href="mailto:korenapps.support@gmail.com">korenapps.support@gmail.com</a></p>
+<p><strong>תאריך תחולה:</strong> 2026-11-19 · <strong>מפתח:</strong> Koren Apps · <strong>יצירת קשר:</strong> <a href="mailto:korenapps.support@gmail.com">korenapps.support@gmail.com</a></p>
 <p>חפרפרת ("האפליקציה") היא משחק מסיבה להעברת הטלפון, שפועל ללא אינטרנט. בנינו אותה כך שתאסוף כמה שפחות מידע. להלן בדיוק מה נאסף.</p>
 <h3>מה נשאר רק בטלפון שלכם</h3>
 <p>שמות השחקנים, המילים שהוספתם, הגדרות המשחק, הניקוד והסטטיסטיקות נשמרים רק במכשיר שלכם. הם לא מועלים אלינו ולא לאף צד שלישי. מחיקת האפליקציה מוחקת אותם.</p>
 <h3>מה אנחנו אוספים</h3>
 <ol>
 <li><strong>נתוני שימוש אנונימיים (PostHog).</strong> אירועים כמו אילו מסכים נצפו, שמשחק התחיל או הסתיים, וכמות ובחירות של הגדרות משחק (למשל מספר שחקנים, קטגוריה, רמת קושי, שפה, והאם הטיימר פעיל). לכל אירוע מצורף מזהה התקנה אנונימי שנוצר באופן אקראי ואינו קשור לשם, לאימייל, לחשבון או לכל זהות אחרת, וכן מידע בסיסי על המכשיר: דגם, גרסת מערכת הפעלה, גרסת אפליקציה ושפה.</li>
-<li><strong>דוחות קריסה וביצועים (Sentry).</strong> אם האפליקציה קורסת או נתקלת בשגיאה, אנחנו מקבלים נתוני אבחון: השגיאה ו-stack trace, דגם המכשיר, מערכת ההפעלה וגרסת האפליקציה, ומדדי ביצועים בסיסיים, עם אותו סוג של מזהה התקנה אנונימי.</li>
+<li><strong>דוחות קריסה (Sentry).</strong> אם האפליקציה קורסת או נתקלת בשגיאה, אנחנו מקבלים נתוני אבחון: השגיאה ו-stack trace, דגם המכשיר, מערכת ההפעלה וגרסת האפליקציה, ללא מזהה התקנה, שם או תוכן משחק. הם נאספים רק כשהאפשרות "שיתוף נתוני שימוש אנונימיים" פעילה.</li>
 </ol>
 <h3>מה אנחנו לעולם לא אוספים</h3>
 <p>שמות שהוקלדו במשחק, מילים מותאמות אישית, אנשי קשר, תמונות, מיקרופון או מצלמה, מיקום, אימייל או מספר טלפון, ומזהה הפרסום (IDFA). באפליקציה אין חשבונות.</p>
@@ -80,14 +79,13 @@ footer{color:var(--muted);font-size:.85rem;text-align:center}
 <p>האפליקציה לא מציגה פרסומות. איננו עוקבים אחריכם באפליקציות או באתרים של חברות אחרות, איננו משתפים מידע עם מפרסמים או עם סוחרי מידע, ואיננו מוכרים מידע. לכן האפליקציה לא מציגה את בקשת ההרשאה למעקב (App Tracking Transparency).</p>
 <h3>האפשרויות שלכם</h3>
 <ul>
-<li><strong>ניתוח שימוש:</strong> הגדרות ← ניתוח שימוש (פעיל כברירת מחדל). כיבוי מפסיק את שליחת נתוני השימוש.</li>
-<li><strong>דוחות קריסה:</strong> דוחות הקריסה נשארים פעילים גם כשהמתג כבוי, כי הם משמשים רק לאיתור ותיקון קריסות ואינם כוללים שמות או תוכן משחק. הם נשארים אנונימיים. אם תרצו לכבות גם אותם, פנו אלינו ונעזור.</li>
+<li><strong>נתוני שימוש ודוחות קריסה:</strong> הגדרות ← שיתוף נתוני שימוש אנונימיים (פעיל כברירת מחדל). כיבוי מפסיק את שליחת נתוני השימוש וגם את דוחות הקריסה, באופן מיידי.</li>
 <li>אפשר למחוק את כל הנתונים המקומיים דרך הגדרות ← איפוס, או על ידי מחיקת האפליקציה. מאחר שהנתונים שבידינו אנונימיים ואינם מקושרים אליכם, בדרך כלל איננו יכולים לאתר או למחוק אירועים של אדם מסוים; כתבו לנו את תקופת השימוש המשוערת ומזהה ההתקנה (אם מוצג בהגדרות) ונעשה כמיטב יכולתנו.</li>
 </ul>
 <h3>ספקי שירות (מעבדי מידע) ומיקומים</h3>
 <ul>
 <li><strong>PostHog</strong> – ניתוח שימוש. הנתונים מאוחסנים בענן האירופי של PostHog (פרנקפורט, eu.i.posthog.com). אותו פרויקט PostHog משותף לאפליקציות נוספות של אותו מפתח; הנתונים מופרדים לפי מזהה אפליקציה ואינם כוללים מידע אישי.</li>
-<li><strong>Sentry</strong> – דוחות קריסה וביצועים. הנתונים מאוחסנים באזור ארה"ב של Sentry.</li>
+<li><strong>Sentry</strong> – דוחות קריסה. הנתונים מאוחסנים באזור ארה"ב של Sentry.</li>
 </ul>
 <p>ספקים אלו מעבדים מידע מטעמנו לפי תנאי האבטחה והפרטיות שלהם. לכן ייתכן שהמידע יעובד בארצות הברית.</p>
 <h3>שמירת מידע</h3>

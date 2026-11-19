@@ -69,7 +69,8 @@ interface GameActions {
   /** Returns whether the guess was correct, or null if not in last_chance. */
   submitSpyGuess: (text: string, method: GuessMethod) => boolean | null;
   goToScoreboard: () => void;
-  endGame: () => void;
+  /** Resets the game. `report: false` skips game_ended (change settings / data reset are not real endings). */
+  endGame: (opts?: { report?: boolean }) => void;
 }
 
 export type GameState = GameData & GameActions;
@@ -394,9 +395,9 @@ export const useGameStore = create<GameState>()((set, get) => {
       set({ phase: 'scoreboard' });
     },
 
-    endGame: () => {
+    endGame: (opts) => {
       const { gameStartedAt, roundsPlayed, phase } = get();
-      if (phase !== 'idle') {
+      if (phase !== 'idle' && opts?.report !== false) {
         safe(() =>
           ev.gameEnded({
             rounds_played: roundsPlayed,

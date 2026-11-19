@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { EVENT_SCHEMA, type EventName, type EventProps } from './events';
 import { loadDiagnostics } from './diagnostics';
 import { initSentry } from './sentry';
-import { getAnonId, initTracking, track } from './track';
+import { getAnonId, initTracking, isAnalyticsEnabled, track, whenConsentResolved } from './track';
 
 type CamelCase<S extends string> = S extends `${infer H}_${infer T}`
   ? `${H}${Capitalize<CamelCase<T>>}`
@@ -30,14 +30,20 @@ export const ev: EventHelpers = Object.fromEntries(
 const FIRST_OPEN_KEY = 'mole.analytics.firstOpenDone';
 let initPromise: Promise<void> | null = null;
 
-/** Idempotent: init Sentry, PostHog, anon id, diagnostics; fires app_open (+ app_first_open once). */
+/**
+ * Idempotent: init local diagnostics, PostHog, anon id; fires app_open (+ app_first_open once).
+ * Fail-closed: waits until the stored consent has been applied via setAnalyticsEnabled(); the
+ * first-open flag is only consumed when analytics is on, so an opt-in later still gets it.
+ */
 export function initMonitoring(): Promise<void> {
   if (initPromise) return initPromise;
   initPromise = (async () => {
     try {
       initSentry();
       await loadDiagnostics();
+      await whenConsentResolved();
       await initTracking();
+      if (!isAnalyticsEnabled()) return;
       let first = false;
       try {
         first = (await AsyncStorage.getItem(FIRST_OPEN_KEY)) !== 'true';

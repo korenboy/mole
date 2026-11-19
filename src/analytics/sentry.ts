@@ -1,5 +1,8 @@
 /**
  * Sentry setup. No-op when EXPO_PUBLIC_SENTRY_DSN is missing.
+ * Sentry is gated by the same "Share anonymous usage" toggle as analytics (fail-closed): it is
+ * started by setSentryEnabled(true) and closed by setSentryEnabled(false); nothing is initialised,
+ * captured or added as a breadcrumb while the user is opted out or before consent is known.
  * Sentry RN installs global error + unhandled promise rejection handlers by
  * default (`enableCaptureFailedRequests`/ErrorUtils + promise rejection
  * tracking); we additionally install an ErrorUtils fallback if init was skipped
@@ -15,7 +18,7 @@ import { getAppEnvironment } from './env';
 export type ErrorCode =
   'render_error' | 'word_bank_empty' | 'storage' | 'reload_failed' | 'unknown';
 
-let initialized = false;
+let fallbackInstalled = false;
 let sentryEnabled = false;
 
 /** Allowed breadcrumb data keys: every prop name in the schema plus event/screen. */
@@ -77,11 +80,16 @@ function installGlobalHandlerFallback(): void {
   }
 }
 
+/** Installs the local-only global error fallback. Does NOT start Sentry (see setSentryEnabled). */
 export function initSentry(): void {
-  if (initialized) return;
-  initialized = true;
-  const dsn = process.env.EXPO_PUBLIC_SENTRY_DSN;
+  if (fallbackInstalled) return;
+  fallbackInstalled = true;
   installGlobalHandlerFallback();
+}
+
+function startSentry(): void {
+  if (sentryEnabled) return;
+  const dsn = process.env.EXPO_PUBLIC_SENTRY_DSN;
   if (!dsn) return;
   try {
     Sentry.init({
@@ -92,15 +100,33 @@ export function initSentry(): void {
       release: `${Application.applicationId ?? 'mole'}@${Application.nativeApplicationVersion ?? '0.0.0'}+${Application.nativeBuildVersion ?? '0'}`,
       dist: Application.nativeBuildVersion ?? undefined,
       sendDefaultPii: false,
-      tracesSampleRate: 0.1,
-      beforeSend: (event) => scrubEvent(event),
+      // Performance tracing is off: crash reports only.
+      tracesSampleRate: 0,
+      beforeSend: (event) => (sentryEnabled ? scrubEvent(event) : null),
       beforeBreadcrumb: (crumb) =>
-        crumb.category?.startsWith('ui.') ? null : scrubBreadcrumb(crumb),
+        !sentryEnabled || crumb.category?.startsWith('ui.') ? null : scrubBreadcrumb(crumb),
     });
     sentryEnabled = true;
   } catch {
     sentryEnabled = false;
   }
+}
+
+function stopSentry(): void {
+  if (!sentryEnabled) return;
+  // Flip the flag first so beforeSend/breadcrumbs/captureError drop everything immediately.
+  sentryEnabled = false;
+  try {
+    void Sentry.close().catch(() => {});
+  } catch {
+    // ignore
+  }
+}
+
+/** Single switch driven by the user's analytics/crash-report consent. */
+export function setSentryEnabled(on: boolean): void {
+  if (on) startSentry();
+  else stopSentry();
 }
 
 export function isSentryEnabled(): boolean {

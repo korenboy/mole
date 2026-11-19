@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { EVENT_SCHEMA, type EventName } from '../events';
 import { ev, camelCase } from '../index';
 import {
@@ -6,8 +6,13 @@ import {
   track,
   setAnalyticsEnabled,
   setProvider,
+  initTracking,
+  whenConsentResolved,
   __resetTrackingForTests,
 } from '../track';
+import { captureError } from '../sentry';
+import * as Sentry from '@sentry/react-native';
+import { PostHog } from 'posthog-react-native';
 import type { AnalyticsProvider } from '../providers';
 import {
   addDiagnostic,
@@ -26,6 +31,7 @@ jest.mock('@sentry/react-native', () => ({
   addBreadcrumb: jest.fn(),
   captureException: jest.fn(),
   withScope: jest.fn((cb: (s: unknown) => void) => cb({ setTag: jest.fn() })),
+  close: jest.fn(() => Promise.resolve()),
   wrap: (c: unknown) => c,
 }));
 jest.mock('posthog-react-native', () => ({
@@ -72,6 +78,7 @@ describe('ev helpers', () => {
   it.each(names)('ev has a helper for %s that reaches the provider', (name) => {
     const p = makeProvider();
     setProvider(p);
+    setAnalyticsEnabled(true); // fail-closed by default
     const helper = (ev as unknown as Record<string, (props?: unknown) => void>)[camelCase(name)];
     expect(typeof helper).toBe('function');
     helper?.({});
@@ -151,7 +158,111 @@ describe('disabled mode', () => {
       throw new Error('boom');
     });
     setProvider(p);
+    setAnalyticsEnabled(true);
     expect(() => track('home_new_game', {})).not.toThrow();
+  });
+});
+
+describe('fail-closed cold start (opt-out)', () => {
+  beforeEach(() => {
+    process.env.EXPO_PUBLIC_POSTHOG_KEY = 'phc_test';
+    process.env.EXPO_PUBLIC_SENTRY_DSN = 'https://k@example.ingest.sentry.io/1';
+    (PostHog as unknown as jest.Mock).mockClear();
+    (Sentry.init as jest.Mock).mockClear();
+    (Sentry.close as jest.Mock).mockClear();
+    (Sentry.addBreadcrumb as jest.Mock).mockClear();
+  });
+  afterEach(() => {
+    delete process.env.EXPO_PUBLIC_POSTHOG_KEY;
+    delete process.env.EXPO_PUBLIC_SENTRY_DSN;
+  });
+
+  it('sends and logs nothing before the stored choice is applied', () => {
+    const p = makeProvider();
+    setProvider(p);
+    track('screen_viewed', { screen: 'home' });
+    track('app_open', { cold_start: true });
+    expect(p.capture).not.toHaveBeenCalled();
+    expect(getDiagnostics()).toHaveLength(0);
+    expect(Sentry.addBreadcrumb).not.toHaveBeenCalled();
+  });
+
+  it('whenConsentResolved stays pending until setAnalyticsEnabled is called', async () => {
+    let resolved = false;
+    void whenConsentResolved().then(() => {
+      resolved = true;
+    });
+    await Promise.resolve();
+    expect(resolved).toBe(false);
+    setAnalyticsEnabled(false);
+    await Promise.resolve();
+    expect(resolved).toBe(true);
+  });
+
+  it('opted-out start: PostHog never opts in or identifies, Sentry never starts', async () => {
+    setAnalyticsEnabled(false);
+    await initTracking();
+    const client = (PostHog as unknown as jest.Mock).mock.results[0]?.value as {
+      identify: jest.Mock;
+      capture: jest.Mock;
+    };
+    expect((PostHog as unknown as jest.Mock).mock.calls[0]?.[1]).toMatchObject({
+      defaultOptIn: false,
+    });
+    expect(client.identify).not.toHaveBeenCalled();
+    track('screen_viewed', { screen: 'home' });
+    expect(client.capture).not.toHaveBeenCalled();
+    expect(Sentry.init).not.toHaveBeenCalled();
+  });
+
+  it('initMonitoring waits for consent and sends no app_open/first_open when opted out', async () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const AS = require('@react-native-async-storage/async-storage') as {
+      getItem: (k: string) => Promise<string | null>;
+    };
+    let mod: typeof import('../index') | undefined;
+    let tr: typeof import('../track') | undefined;
+    jest.isolateModules(() => {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      mod = require('../index');
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      tr = require('../track');
+    });
+    let done = false;
+    const pending = mod!.initMonitoring().then(() => {
+      done = true;
+    });
+    await new Promise((r) => setTimeout(r, 20));
+    expect(done).toBe(false); // still blocked: consent not applied yet
+    expect(PostHog as unknown as jest.Mock).not.toHaveBeenCalled();
+    tr!.setAnalyticsEnabled(false);
+    await pending;
+    const client = (PostHog as unknown as jest.Mock).mock.results[0]?.value as {
+      identify: jest.Mock;
+      capture: jest.Mock;
+    };
+    expect(client.identify).not.toHaveBeenCalled();
+    expect(client.capture).not.toHaveBeenCalled();
+    expect(await AS.getItem('mole.analytics.firstOpenDone')).toBeNull();
+    expect(Sentry.init).not.toHaveBeenCalled();
+  });
+
+  it('Sentry follows the toggle: init on opt-in, no tracing, close + drop on opt-out', () => {
+    setAnalyticsEnabled(true);
+    expect(Sentry.init).toHaveBeenCalledTimes(1);
+    const cfg = (Sentry.init as jest.Mock).mock.calls[0]?.[0] as {
+      tracesSampleRate: number;
+      beforeSend: (e: object) => object | null;
+      beforeBreadcrumb: (c: { category?: string }) => object | null;
+    };
+    expect(cfg.tracesSampleRate).toBe(0);
+    expect(cfg.beforeSend({})).not.toBeNull();
+    setAnalyticsEnabled(false);
+    expect(Sentry.close).toHaveBeenCalledTimes(1);
+    expect(cfg.beforeSend({})).toBeNull();
+    expect(cfg.beforeBreadcrumb({ category: 'navigation' })).toBeNull();
+    captureError(new Error('x'), { code: 'unknown' });
+    expect(Sentry.captureException).not.toHaveBeenCalled();
   });
 });
 

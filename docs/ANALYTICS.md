@@ -45,7 +45,7 @@ Source of truth: `src/analytics/events.ts` (`EVENT_SCHEMA`). Helpers: `ev.<camel
 | `scoreboard_viewed` | See event name; fired by the owning screen/flow | round_number | UI / state layer |
 | `next_round_clicked` | See event name; fired by the owning screen/flow | round_number | UI / state layer |
 | `change_settings_clicked` | See event name; fired by the owning screen/flow | round_number | UI / state layer |
-| `game_ended` | See event name; fired by the owning screen/flow | rounds_played, duration_s | UI / state layer |
+| `game_ended` | Only the scoreboard "End game" action (change settings and data reset do not fire it) | rounds_played, duration_s | UI / state layer |
 | `stats_viewed` | See event name; fired by the owning screen/flow | players_count | UI / state layer |
 | `stats_reset` | See event name; fired by the owning screen/flow | - | UI / state layer |
 | `data_reset` | See event name; fired by the owning screen/flow | - | UI / state layer |
@@ -65,11 +65,13 @@ Source of truth: `src/analytics/events.ts` (`EVENT_SCHEMA`). Helpers: `ev.<camel
 ## Privacy rules
 - No free text ever: property kinds are only `num`, `bool`, `enum`, `enumList`, `devKey` (`/^[A-Za-z0-9_.:-]{1,80}$/`, developer ids such as i18n keys). `sanitize()` drops unknown props and mismatching values; numbers are finite and rounded to 3 decimals.
 - PostHog autocapture, session replay, surveys, lifecycle autocapture and GeoIP are disabled.
-- Sentry: `sendDefaultPii: false`, user/request stripped in `beforeSend`, `ui.*` (touch) breadcrumbs dropped, breadcrumb data keys limited to schema prop names.
+- Sentry: only runs while the user is opted in, `tracesSampleRate: 0`, `sendDefaultPii: false`, user/request stripped in `beforeSend`, `ui.*` (touch) breadcrumbs dropped, breadcrumb data keys limited to schema prop names.
 - Everything is a no-op without `EXPO_PUBLIC_POSTHOG_KEY` / `EXPO_PUBLIC_SENTRY_DSN`.
 
 ## Toggle
-`setAnalyticsEnabled(false)` calls PostHog `optOut()`, stops Sentry breadcrumbs and local logging of everything except crash-related entries (`error_shown`, `storage_error`, error diagnostics). Crash reports (Sentry) stay on and must be disclosed in the privacy policy. The settings store should call `setAnalyticsEnabled` at startup with the persisted value.
+Fail-closed: `enabled` starts `false` and nothing is sent, identified or logged until the persisted choice is applied with `setAnalyticsEnabled()` (done in `_layout.tsx` as soon as the settings store rehydrates). `initMonitoring()` waits for that (`whenConsentResolved()`), `useScreenTracking(ready)` is gated by `hydrated`, and PostHog is created with `defaultOptIn: enabled` and only identifies when opted in.
+
+`setAnalyticsEnabled(false)` calls PostHog `optOut()`, closes Sentry (`Sentry.close()`; `beforeSend`, breadcrumbs and `captureError` drop everything at once) and stops local logging of everything except crash-related diagnostics (`error_shown`, `storage_error`, error diagnostics, which stay on the device). `setAnalyticsEnabled(true)` opts PostHog in and (re)starts Sentry. The single "Share anonymous usage" switch therefore controls both analytics and crash reports; the privacy policy says so. Sentry performance tracing is off (`tracesSampleRate: 0`).
 
 ## Adding an event
 1. Add it to `EVENT_SCHEMA` (only allowed kinds). 2. `ev.<camelCase>` appears automatically (mapped type). 3. Add a row to this doc. 4. Call it from the owning screen.
@@ -81,8 +83,8 @@ Source of truth: `src/analytics/events.ts` (`EVENT_SCHEMA`). Helpers: `ev.<camel
 - `app.json` plugin (store agent): `["@sentry/react-native/expo", { "organization": "<org>", "project": "<project>" }]`.
 - EAS env vars (secret): `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT`; source maps/debug symbols upload during `eas build`.
 - Metro: `getSentryExpoConfig(__dirname)` from `@sentry/react-native/metro` in `metro.config.js` (recommended for debug ids).
-- Unhandled promise rejections and uncaught JS errors are captured by Sentry RN defaults; `initSentry` also installs an `ErrorUtils` handler fallback that logs to diagnostics and chains to the previous handler.
-- Root layout: `initMonitoring()` at module scope, `useScreenTracking()` and `useAppStateTracking()` once, wrap tree in `AppErrorBoundary`, `export default wrapRootComponent(RootLayout)`.
+- Unhandled promise rejections and uncaught JS errors are captured by Sentry RN defaults while Sentry is running (opted in); `initSentry()` only installs a local `ErrorUtils` handler fallback that logs to diagnostics and chains to the previous handler, and Sentry itself starts through `setSentryEnabled(true)`.
+- Root layout: `initMonitoring()` at module scope, `useScreenTracking(hydrated)` and `useAppStateTracking()` once, wrap tree in `AppErrorBoundary`, `export default wrapRootComponent(RootLayout)`.
 
 ## PostHog dashboard suggestions
 - Funnel: `app_open` -> `game_started` -> `round_completed` -> `next_round_clicked`.

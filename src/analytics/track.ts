@@ -11,7 +11,7 @@ import { randomUUID } from 'expo-crypto';
 import { Platform } from 'react-native';
 import { EVENT_SCHEMA, type EventName, type EventProps, type PropKind } from './events';
 import { addDiagnostic } from './diagnostics';
-import { addEventBreadcrumb } from './sentry';
+import { addEventBreadcrumb, setSentryEnabled } from './sentry';
 import {
   DEFAULT_POSTHOG_HOST,
   createPostHogProvider,
@@ -28,7 +28,13 @@ const DEV_KEY_RE = /^[A-Za-z0-9_.:-]{1,80}$/;
 const CRASH_EVENTS: ReadonlySet<EventName> = new Set<EventName>(['error_shown', 'storage_error']);
 
 let provider: AnalyticsProvider = noopProvider;
-let enabled = true;
+/**
+ * Fail-closed: nothing is sent until the persisted opt-in/opt-out choice has been read and applied
+ * through setAnalyticsEnabled(). The first call also marks the consent as resolved.
+ */
+let enabled = false;
+let consentResolved = false;
+let consentWaiters: (() => void)[] = [];
 let superProps: Props = {};
 let anonId: string | null = null;
 let language: string | undefined;
@@ -91,8 +97,26 @@ export function isAnalyticsEnabled(): boolean {
   return enabled;
 }
 
+/** True once the stored consent choice has been applied (either way). */
+export function isConsentResolved(): boolean {
+  return consentResolved;
+}
+
+/** Resolves when setAnalyticsEnabled() has been called for the first time. */
+export function whenConsentResolved(): Promise<void> {
+  if (consentResolved) return Promise.resolve();
+  return new Promise((resolve) => consentWaiters.push(resolve));
+}
+
 export function setAnalyticsEnabled(value: boolean): void {
   enabled = value;
+  if (!consentResolved) {
+    consentResolved = true;
+    const waiters = consentWaiters;
+    consentWaiters = [];
+    waiters.forEach((w) => w());
+  }
+  setSentryEnabled(value);
   try {
     const r = value ? provider.optIn() : provider.optOut();
     if (r && typeof (r as Promise<void>).catch === 'function') (r as Promise<void>).catch(() => {});
@@ -167,7 +191,9 @@ export async function initTracking(): Promise<void> {
       const host = process.env.EXPO_PUBLIC_POSTHOG_HOST || DEFAULT_POSTHOG_HOST;
       provider = createPostHogProvider(key, host);
     }
-    await provider.init({ anonId, superProps });
+    // `enabled` is already the stored choice here (initMonitoring waits for consent), so an
+    // opted-out install never identifies or captures anything.
+    await provider.init({ anonId, superProps, enabled });
     if (!enabled) await provider.optOut();
   } catch {
     provider = noopProvider;
@@ -177,7 +203,9 @@ export async function initTracking(): Promise<void> {
 /** Test helper. */
 export function __resetTrackingForTests(): void {
   provider = noopProvider;
-  enabled = true;
+  enabled = false;
+  consentResolved = false;
+  consentWaiters = [];
   superProps = {};
   anonId = null;
   language = undefined;

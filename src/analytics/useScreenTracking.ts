@@ -4,7 +4,7 @@ import { usePathname } from 'expo-router';
 import type { ScreenName } from './ids';
 import { addDiagnostic } from './diagnostics';
 import { addNavigationBreadcrumb } from './sentry';
-import { track } from './track';
+import { isAnalyticsEnabled, track } from './track';
 
 const ROUTE_TO_SCREEN: Record<string, ScreenName> = {
   '/onboarding/language': 'onboarding_language',
@@ -29,18 +29,23 @@ export function screenForPathname(pathname: string): ScreenName {
   return ROUTE_TO_SCREEN[p] ?? 'unknown';
 }
 
-/** Use once in the root layout. */
-export function useScreenTracking(): void {
+/**
+ * Use once in the root layout. `ready` must be false until the stored analytics consent has been
+ * applied (fail-closed), so no screen_viewed is emitted before that. The "/" index redirect is
+ * skipped: it only forwards to the real first screen and would be logged as "unknown".
+ */
+export function useScreenTracking(ready: boolean): void {
   const pathname = usePathname();
   const last = useRef<string | null>(null);
   useEffect(() => {
-    if (!pathname || last.current === pathname) return;
+    if (!ready || !pathname || pathname === '/' || last.current === pathname) return;
     last.current = pathname;
+    if (!isAnalyticsEnabled()) return;
     const screen = screenForPathname(pathname);
     addNavigationBreadcrumb(pathname);
     addDiagnostic('nav', screen, { pathname });
     track('screen_viewed', { screen });
-  }, [pathname]);
+  }, [pathname, ready]);
 }
 
 /** Use once in the root layout. Fires app_background / app_foreground. */

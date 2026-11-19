@@ -9,6 +9,7 @@ import { isAnalyticsEnabled, track } from './track';
 const ROUTE_TO_SCREEN: Record<string, ScreenName> = {
   '/onboarding/language': 'onboarding_language',
   '/onboarding/tutorial': 'onboarding_tutorial',
+  '/onboarding/consent': 'onboarding_consent',
   '/home': 'home',
   '/howto': 'howto',
   '/setup': 'setup',

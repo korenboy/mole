@@ -257,6 +257,8 @@ export default function Settings() {
             press('reset_data');
             setConfirmReset(false);
             resetAllData();
+            // Consent was reset too (off, unanswered): ask again right away.
+            router.replace('/onboarding/consent');
           }}
         />
         {toast}

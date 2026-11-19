@@ -36,6 +36,13 @@
       "skip": "Skip",
       "done": "Let's play",
       "slideOf": "Slide {{current}} of {{total}}"
+    },
+    "consent": {
+      "title": "Help improve Mole?",
+      "body": "Share anonymous usage stats and crash reports so we can fix bugs and improve the game. Anonymous data only: no names, no words, nothing personal.",
+      "note": "Your choice is saved on this device. You can change it any time in Settings.",
+      "accept": "I agree",
+      "decline": "Not now"
     }
   },
   "howto": {
@@ -253,7 +260,7 @@
     "sound": "Sound effects",
     "haptics": "Vibration feedback",
     "analytics": "Share anonymous usage",
-    "analyticsDisclosure": "Anonymous usage stats and crash reports help us improve. Turning this off stops both. No names or words are ever sent.",
+    "analyticsDisclosure": "Anonymous usage stats and crash reports help us improve. Off until you agree; turning it off stops both. No names or words are ever sent.",
     "howTo": "How to play",
     "customWords": "My words",
     "privacy": "Privacy policy",

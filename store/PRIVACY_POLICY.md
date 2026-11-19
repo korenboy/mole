@@ -15,7 +15,7 @@ Player names, custom words, game settings, scores and all-time stats are stored 
 ### What we collect
 
 1. **Anonymous usage analytics (PostHog).** Events such as which screens were viewed, that a game was started or finished, and counts and choices of game settings (for example number of players, category, difficulty, language, whether the timer was on). Each event carries an anonymous, randomly generated install ID that is not linked to your name, email, account or any other identity, plus basic device information: device model, operating system version, app version and language.
-2. **Crash reports (Sentry).** If the app crashes or hits an error, we receive diagnostic data: the error and stack trace, device model, OS and app version, with no install ID, name or game content attached. They are collected only while "Share anonymous usage" is on. A report also carries a short trail of recent in-app actions (event names with fixed setting values, and screen names), never names or words.
+2. **Crash reports (Sentry).** If the app crashes or hits an error, we receive diagnostic data: the error and stack trace, device model, OS and app version, with no install ID, name or game content attached. They are collected only if you agree and while "Share anonymous usage" is on. A report also carries a short trail of recent in-app actions (event names with fixed setting values, and screen names), never names or words.
 
 ### What we never collect
 
@@ -27,7 +27,7 @@ The app shows no ads. We do not track you across other companies' apps or websit
 
 ### Your choices
 
-- **Analytics and crash reports:** Settings → Share anonymous usage (on by default). Turning it off stops sending both usage analytics and crash reports for everything collected from then on. A crash report that was already captured before you switched it off may still be sent while Sentry shuts down.
+- **Analytics and crash reports:** Collection is off by default and starts only after you agree on the prompt shown after the introduction ("I agree" or "Not now"; both options are equal). Until you choose, nothing is collected or sent. You can change your choice any time in Settings → Share anonymous usage, and "Reset data" in Settings returns the app to the unanswered, off state and asks again. Turning it off stops sending both usage analytics and crash reports for everything collected from then on. A crash report that was already captured before you switched it off may still be sent while Sentry shuts down.
 - You can delete all local data from Settings → Reset, or by deleting the app. Because the data we hold is anonymous and not linked to you, we generally cannot look up or delete a particular person's events; email us your approximate usage period and the app's install ID (shown in Settings if available) and we will do our best to remove it.
 
 ### Service providers (data processors) and locations
@@ -75,7 +75,7 @@ korenapps.support@gmail.com
 ### מה אנחנו אוספים
 
 1. **נתוני שימוש אנונימיים (PostHog).** אירועים כמו אילו מסכים נצפו, שמשחק התחיל או הסתיים, וכמות ובחירות של הגדרות משחק (למשל מספר שחקנים, קטגוריה, רמת קושי, שפה, והאם הטיימר פעיל). לכל אירוע מצורף מזהה התקנה אנונימי שנוצר באופן אקראי ואינו קשור לשם, לאימייל, לחשבון או לכל זהות אחרת, וכן מידע בסיסי על המכשיר: דגם, גרסת מערכת הפעלה, גרסת אפליקציה ושפה.
-2. **דוחות קריסה (Sentry).** אם האפליקציה קורסת או נתקלת בשגיאה, אנחנו מקבלים נתוני אבחון: השגיאה ו-stack trace, דגם המכשיר, מערכת ההפעלה וגרסת האפליקציה, ללא מזהה התקנה, שם או תוכן משחק. הם נאספים רק כשהאפשרות "שיתוף נתוני שימוש אנונימיים" פעילה. לדוח מצורף גם שובל קצר של פעולות אחרונות באפליקציה (שמות אירועים עם ערכי הגדרות קבועים, ושמות מסכים), אף פעם לא שמות או מילים.
+2. **דוחות קריסה (Sentry).** אם האפליקציה קורסת או נתקלת בשגיאה, אנחנו מקבלים נתוני אבחון: השגיאה ו-stack trace, דגם המכשיר, מערכת ההפעלה וגרסת האפליקציה, ללא מזהה התקנה, שם או תוכן משחק. הם נאספים רק אם אישרתם וכשהאפשרות "שיתוף נתוני שימוש אנונימיים" פעילה. לדוח מצורף גם שובל קצר של פעולות אחרונות באפליקציה (שמות אירועים עם ערכי הגדרות קבועים, ושמות מסכים), אף פעם לא שמות או מילים.
 
 ### מה אנחנו לעולם לא אוספים
 
@@ -87,7 +87,7 @@ korenapps.support@gmail.com
 
 ### האפשרויות שלכם
 
-- **נתוני שימוש ודוחות קריסה:** הגדרות ← שיתוף נתוני שימוש אנונימיים (פעיל כברירת מחדל). כיבוי מפסיק את שליחת נתוני השימוש וגם את דוחות הקריסה, לכל מה שנאסף מרגע זה. דוח קריסה שכבר נלכד לפני הכיבוי עשוי עדיין להישלח בזמן ש-Sentry נסגר.
+- **נתוני שימוש ודוחות קריסה:** האיסוף כבוי כברירת מחדל ומתחיל רק לאחר שאישרתם בחלון ההסכמה שמוצג אחרי ההקדמה ("מאשר/ת" או "לא עכשיו", שתי האפשרויות שוות). עד שתבחרו, שום דבר לא נאסף ולא נשלח. אפשר לשנות את הבחירה בכל רגע ב-הגדרות ← שיתוף נתוני שימוש אנונימיים, ו"איפוס נתונים" בהגדרות מחזיר את האפליקציה למצב שלפני הבחירה (כבוי) ושואל שוב. כיבוי מפסיק את שליחת נתוני השימוש וגם את דוחות הקריסה, לכל מה שנאסף מרגע זה. דוח קריסה שכבר נלכד לפני הכיבוי עשוי עדיין להישלח בזמן ש-Sentry נסגר.
 - אפשר למחוק את כל הנתונים המקומיים דרך הגדרות ← איפוס, או על ידי מחיקת האפליקציה. מאחר שהנתונים שבידינו אנונימיים ואינם מקושרים אליכם, בדרך כלל איננו יכולים לאתר או למחוק אירועים של אדם מסוים; כתבו לנו את תקופת השימוש המשוערת ומזהה ההתקנה (אם מוצג בהגדרות) ונעשה כמיטב יכולתנו.
 
 ### ספקי שירות (מעבדי מידע) ומיקומים

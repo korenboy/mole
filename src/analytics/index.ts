@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { EVENT_SCHEMA, type EventName, type EventProps } from './events';
 import { loadDiagnostics } from './diagnostics';
 import { initSentry } from './sentry';
-import { getAnonId, initTracking, isAnalyticsEnabled, track, whenConsentResolved } from './track';
+import { getAnonId, initTracking, onceAnalyticsEnabled, track, whenConsentResolved } from './track';
 
 type CamelCase<S extends string> = S extends `${infer H}_${infer T}`
   ? `${H}${Capitalize<CamelCase<T>>}`
@@ -30,10 +30,24 @@ export const ev: EventHelpers = Object.fromEntries(
 const FIRST_OPEN_KEY = 'mole.analytics.firstOpenDone';
 let initPromise: Promise<void> | null = null;
 
+async function sendOpenEvents(): Promise<void> {
+  let first = false;
+  try {
+    first = (await AsyncStorage.getItem(FIRST_OPEN_KEY)) !== 'true';
+    if (first) await AsyncStorage.setItem(FIRST_OPEN_KEY, 'true');
+  } catch {
+    first = false;
+  }
+  ev.appOpen({ cold_start: true });
+  if (first) ev.appFirstOpen();
+}
+
 /**
  * Idempotent: init local diagnostics, PostHog, anon id; fires app_open (+ app_first_open once).
  * Fail-closed: waits until the stored consent has been applied via setAnalyticsEnabled(); the
- * first-open flag is only consumed when analytics is on, so an opt-in later still gets it.
+ * app_open / app_first_open are sent only once analytics is on: right away for a returning opted-in
+ * user, or at the moment the user agrees on the consent screen. A decliner never gets them, and the
+ * first-open flag is only consumed then.
  */
 export function initMonitoring(): Promise<void> {
   if (initPromise) return initPromise;
@@ -43,16 +57,7 @@ export function initMonitoring(): Promise<void> {
       await loadDiagnostics();
       await whenConsentResolved();
       await initTracking();
-      if (!isAnalyticsEnabled()) return;
-      let first = false;
-      try {
-        first = (await AsyncStorage.getItem(FIRST_OPEN_KEY)) !== 'true';
-        if (first) await AsyncStorage.setItem(FIRST_OPEN_KEY, 'true');
-      } catch {
-        first = false;
-      }
-      ev.appOpen({ cold_start: true });
-      if (first) ev.appFirstOpen();
+      onceAnalyticsEnabled(() => void sendOpenEvents());
     } catch {
       // never throw
     }

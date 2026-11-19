@@ -18,7 +18,7 @@ export default function OnboardingTutorial() {
       duration_s: Math.round((Date.now() - (onboardingClock.startedAt || Date.now())) / 1000),
     });
     useSettingsStore.getState().completeOnboarding();
-    router.replace('/home');
+    router.replace('/onboarding/consent');
   };
 
   return (
@@ -30,7 +30,7 @@ export default function OnboardingTutorial() {
           onSkip={(i) => {
             ev.onboardingSkipped({ slide_index: i });
             useSettingsStore.getState().completeOnboarding();
-            router.replace('/home');
+            router.replace('/onboarding/consent');
           }}
           onDone={finish}
         />

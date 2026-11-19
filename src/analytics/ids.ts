@@ -6,6 +6,7 @@
 export const SCREEN_NAMES = [
   'onboarding_language',
   'onboarding_tutorial',
+  'onboarding_consent',
   'home',
   'howto',
   'setup',

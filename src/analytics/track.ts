@@ -35,6 +35,7 @@ let provider: AnalyticsProvider = noopProvider;
 let enabled = false;
 let consentResolved = false;
 let consentWaiters: (() => void)[] = [];
+let enabledCallbacks: (() => void)[] = [];
 let superProps: Props = {};
 let anonId: string | null = null;
 let language: string | undefined;
@@ -108,6 +109,12 @@ export function whenConsentResolved(): Promise<void> {
   return new Promise((resolve) => consentWaiters.push(resolve));
 }
 
+/** Runs `cb` once, as soon as analytics is (or becomes) enabled. Never runs for a decliner. */
+export function onceAnalyticsEnabled(cb: () => void): void {
+  if (enabled) cb();
+  else enabledCallbacks.push(cb);
+}
+
 export function setAnalyticsEnabled(value: boolean): void {
   enabled = value;
   if (!consentResolved) {
@@ -122,6 +129,17 @@ export function setAnalyticsEnabled(value: boolean): void {
     if (r && typeof (r as Promise<void>).catch === 'function') (r as Promise<void>).catch(() => {});
   } catch {
     // ignore
+  }
+  if (value) {
+    const cbs = enabledCallbacks;
+    enabledCallbacks = [];
+    cbs.forEach((cb) => {
+      try {
+        cb();
+      } catch {
+        // ignore
+      }
+    });
   }
 }
 
@@ -206,6 +224,7 @@ export function __resetTrackingForTests(): void {
   enabled = false;
   consentResolved = false;
   consentWaiters = [];
+  enabledCallbacks = [];
   superProps = {};
   anonId = null;
   language = undefined;

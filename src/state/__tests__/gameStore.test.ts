@@ -479,6 +479,27 @@ describe('other stores', () => {
     s.setCategoryIds(['food', 'food']);
     expect(useSetupStore.getState().categoryIds).toEqual(['food']);
   });
+  it('settings: analytics is opt-in (off and unanswered by default); choosing records the answer', () => {
+    resetAllData();
+    const fresh = useSettingsStore.getState();
+    expect(fresh.analyticsEnabled).toBe(false);
+    expect(fresh.analyticsConsentAsked).toBe(false);
+    fresh.setAnalyticsEnabled(true);
+    expect(useSettingsStore.getState()).toMatchObject({
+      analyticsEnabled: true,
+      analyticsConsentAsked: true,
+    });
+    resetAllData();
+    expect(useSettingsStore.getState()).toMatchObject({
+      analyticsEnabled: false,
+      analyticsConsentAsked: false,
+    });
+    useSettingsStore.getState().setAnalyticsEnabled(false); // "Not now" still counts as answered
+    expect(useSettingsStore.getState()).toMatchObject({
+      analyticsEnabled: false,
+      analyticsConsentAsked: true,
+    });
+  });
   it('settings: installId generated; resetAllData keeps language & onboarding', () => {
     const st = useSettingsStore.getState();
     expect(st.installId).toBeTruthy();
@@ -496,6 +517,7 @@ describe('other stores', () => {
       onboardingCompleted: true,
       soundEnabled: true,
       analyticsEnabled: false,
+      analyticsConsentAsked: false, // reset returns to "before the choice": asks again
       installId: id,
     });
     expect(usePlayersStore.getState().savedNames).toEqual([]);

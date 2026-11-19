@@ -34,7 +34,7 @@ app.config.ts, eas.json                                              [Store prep
 ```
 _layout.tsx  (fonts, i18n init, monitoring init, ErrorBoundary, Stack, screen tracking)
 index.tsx    → redirect: no language/onboarding → /onboarding, else /home
-onboarding/language.tsx → onboarding/tutorial.tsx → /home
+onboarding/language.tsx → onboarding/tutorial.tsx → onboarding/consent.tsx (opt-in analytics prompt) → /home
 home.tsx     → New game (/setup) | How to play (/howto) | Stats (/stats) | Settings (/settings)
 howto.tsx    4-slide tutorial (shared <Tutorial/> component with onboarding)
 setup.tsx    players (3–12) + names + saved names, spies mode, categories, difficulty, timer
@@ -95,7 +95,7 @@ normalizeName(name): string; validatePlayerNames(names): { ok: boolean; errors: 
 
 | Store | Persisted | Shape / actions |
 | --- | --- | --- |
-| `useSettingsStore` | yes | `language: Lang \| null`, `onboardingCompleted`, `soundEnabled`, `hapticsEnabled`, `analyticsEnabled` (default true), `installId`, `firstOpenAt`; setters, `resetAll()` |
+| `useSettingsStore` | yes | `language: Lang \| null`, `onboardingCompleted`, `soundEnabled`, `hapticsEnabled`, `analyticsEnabled` (opt-in, default false), `analyticsConsentAsked`, `installId`, `firstOpenAt`; setters, `resetAll()` |
 | `usePlayersStore` | yes | `savedNames: string[]` (MRU, max 40), `lastPlayers: string[]`; `rememberNames(names)`, `removeSavedName(name)` |
 | `useSetupStore` | yes | last `GameSettings` minus names (`playerCount`, `spyMode`, `manualSpyCount`, `categoryIds`, `difficulty`, `timerMinutes`); setters |
 | `useCustomWordsStore` | yes | `words: CustomWord[]`; `addWord(text, lang)` (dedupe, trim, max 40 chars) → result, `removeWord(id)`, `wordsFor(lang)` |

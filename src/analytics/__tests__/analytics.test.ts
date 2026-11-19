@@ -7,6 +7,8 @@ import {
   setAnalyticsEnabled,
   setProvider,
   initTracking,
+  isAnalyticsEnabled,
+  isConsentResolved,
   whenConsentResolved,
   __resetTrackingForTests,
 } from '../track';
@@ -279,6 +281,96 @@ describe('fail-closed cold start (opt-out)', () => {
     expect(cfg.beforeBreadcrumb({ category: 'navigation' })).toBeNull();
     captureError(new Error('x'), { code: 'unknown' });
     expect(Sentry.captureException).not.toHaveBeenCalled();
+  });
+});
+
+describe('opt-in consent', () => {
+  const PH = PostHog as unknown as jest.Mock;
+  beforeEach(() => {
+    process.env.EXPO_PUBLIC_POSTHOG_KEY = 'phc_test';
+    process.env.EXPO_PUBLIC_SENTRY_DSN = 'https://k@example.ingest.sentry.io/1';
+    PH.mockClear();
+    setAnalyticsEnabled(false); // earlier tests may have left Sentry running (module state)
+    __resetTrackingForTests();
+    (Sentry.init as jest.Mock).mockClear();
+  });
+  afterEach(() => {
+    delete process.env.EXPO_PUBLIC_POSTHOG_KEY;
+    delete process.env.EXPO_PUBLIC_SENTRY_DSN;
+  });
+
+  it('is off by default: nothing is enabled before any choice', () => {
+    expect(isAnalyticsEnabled()).toBe(false);
+    expect(isConsentResolved()).toBe(false);
+  });
+
+  it('does not construct PostHog or start Sentry while the choice is unanswered', async () => {
+    // Fresh install: store default is analyticsEnabled=false, which _layout applies at startup.
+    setAnalyticsEnabled(false);
+    await initTracking();
+    track('screen_viewed', { screen: 'onboarding_consent' });
+    track('app_open', { cold_start: true });
+    expect(PH).not.toHaveBeenCalled();
+    expect(Sentry.init).not.toHaveBeenCalled();
+    expect(Sentry.addBreadcrumb).not.toHaveBeenCalled();
+  });
+
+  it('agreeing creates exactly one PostHog client, however often it is applied', async () => {
+    setAnalyticsEnabled(false);
+    await initTracking();
+    setAnalyticsEnabled(true);
+    setAnalyticsEnabled(true);
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(PH).toHaveBeenCalledTimes(1);
+    expect(Sentry.init).toHaveBeenCalledTimes(1);
+    const client = PH.mock.results[0]?.value as { identify: jest.Mock; capture: jest.Mock };
+    track('home_new_game', {});
+    expect(client.capture).toHaveBeenCalledTimes(1);
+  });
+
+  it('declining sends nothing: no client, no capture, no Sentry', async () => {
+    setAnalyticsEnabled(false);
+    await initTracking();
+    setAnalyticsEnabled(false); // user taps "Not now"
+    track('home_new_game', {});
+    track('game_started', {} as never);
+    expect(PH).not.toHaveBeenCalled();
+    expect(Sentry.init).not.toHaveBeenCalled();
+    captureError(new Error('x'), { code: 'unknown' });
+    expect(Sentry.captureException).not.toHaveBeenCalled();
+  });
+
+  it('app_open / app_first_open go out only at the moment of agreement', async () => {
+    const calls: string[] = [];
+    const p = makeProvider();
+    p.capture.mockImplementation((n: string) => {
+      calls.push(n);
+    });
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const AS = require('@react-native-async-storage/async-storage') as {
+      getItem: (k: string) => Promise<string | null>;
+      removeItem: (k: string) => Promise<void>;
+    };
+    delete process.env.EXPO_PUBLIC_POSTHOG_KEY; // keep the injected mock provider
+    await AS.removeItem('mole.analytics.firstOpenDone');
+    let mod: typeof import('../index') | undefined;
+    let tr: typeof import('../track') | undefined;
+    jest.isolateModules(() => {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      mod = require('../index');
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      tr = require('../track');
+    });
+    tr!.setProvider(p);
+    tr!.setAnalyticsEnabled(false);
+    await mod!.initMonitoring();
+    await new Promise((r) => setTimeout(r, 20));
+    expect(calls).toEqual([]);
+    expect(await AS.getItem('mole.analytics.firstOpenDone')).toBeNull();
+    tr!.setAnalyticsEnabled(true);
+    await new Promise((r) => setTimeout(r, 20));
+    expect(calls).toEqual(['app_open', 'app_first_open']);
   });
 });
 

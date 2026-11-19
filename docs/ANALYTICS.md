@@ -68,6 +68,14 @@ Source of truth: `src/analytics/events.ts` (`EVENT_SCHEMA`). Helpers: `ev.<camel
 - Sentry: only runs while the user is opted in, `tracesSampleRate: 0`, `sendDefaultPii: false`, user/request stripped in `beforeSend`, `ui.*` (touch) breadcrumbs dropped, breadcrumb data keys limited to schema prop names.
 - Everything is a no-op without `EXPO_PUBLIC_POSTHOG_KEY` / `EXPO_PUBLIC_SENTRY_DSN`.
 
+## Consent (opt-in)
+Analytics and crash reports are **off until the user explicitly agrees**. Collection starts only after consent.
+- Settings store: `analyticsEnabled` defaults to `false`; `analyticsConsentAsked` records whether the user has answered. `setAnalyticsEnabled(v)` (consent screen or Settings switch) sets both.
+- First run: after the tutorial, `/onboarding/consent` (he/en) shows two equally prominent buttons ("I agree" / "Not now"). `src/app/index.tsx` redirects there while consent is unanswered, which also covers installs upgraded from the old opt-out default (store version 2 resets them to unanswered).
+- Until the user chooses: no PostHog client is constructed, Sentry is not started, nothing is identified, captured or logged, and `app_open` / `app_first_open` are not sent. They are sent at the moment of agreement (`onceAnalyticsEnabled` in `src/analytics/index.ts`); declining never sends them.
+- Settings switch mirrors the choice. "Reset data" calls `resetAll()`, which returns consent to off + unanswered, and the app asks again immediately.
+- Screenshot script: `EXPO_PUBLIC_SKIP_CONSENT_PROMPT=1` (dev builds only, never in an EAS profile) skips the prompt; consent stays off, so nothing is collected. See `store/SCREENSHOTS.md`.
+
 ## Toggle
 Fail-closed: `enabled` starts `false` and nothing is sent, identified or logged until the persisted choice is applied with `setAnalyticsEnabled()` (done in `_layout.tsx` as soon as the settings store rehydrates). `initMonitoring()` waits for that (`whenConsentResolved()`), `useScreenTracking(ready)` is gated by `hydrated`, and the PostHog client is created lazily and only while opted in (its constructor fetches remote config / flags), so an opted-out install makes no PostHog request; `optIn()` creates it and identifies.
 

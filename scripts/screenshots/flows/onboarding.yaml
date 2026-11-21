@@ -1,0 +1,19 @@
+appId: com.korenapps.mole
+---
+# Fresh install: pick the language, skip the tutorial. Hebrew needs a manual restart (RTL flip).
+- extendedWaitUntil:
+    visible: '.*English.*'
+    timeout: 30000
+- tapOn: ${LANG_OPTION}
+- tapOn: Continue
+- runFlow:
+    when:
+      true: ${LANG_CODE === 'he'}
+    commands:
+      - waitForAnimationToEnd
+      - stopApp
+      - launchApp
+- extendedWaitUntil:
+    visible: ${SKIP}
+    timeout: 30000
+- tapOn: ${SKIP}

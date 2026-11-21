@@ -1,0 +1,17 @@
+appId: com.korenapps.mole
+---
+# Setup screen: 4 players with friendly sample names, discussion timer on.
+- tapOn: ${DECREASE}
+- tapOn: ${NAME_FIELD}.*1.*
+- inputText: ${NAME1}
+- tapOn: ${NAME_FIELD}.*2.*
+- inputText: ${NAME2}
+- tapOn: ${NAME_FIELD}.*3.*
+- inputText: ${NAME3}
+- tapOn: ${NAME_FIELD}.*4.*
+- inputText: ${NAME4}
+- hideKeyboard
+- scrollUntilVisible:
+    element: ${TIMER_OPTION}
+- tapOn: ${TIMER_OPTION}
+- tapOn: ${START_GAME}

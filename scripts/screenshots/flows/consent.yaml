@@ -1,0 +1,12 @@
+# Extra capture of the consent screen. Needs a build made WITHOUT EXPO_PUBLIC_SKIP_CONSENT_PROMPT.
+# Language -> tutorial (skipped) -> consent prompt.
+appId: com.korenapps.mole
+---
+- launchApp:
+    clearState: true
+- runFlow: onboarding.yaml
+- extendedWaitUntil:
+    visible: ${CONSENT_ACCEPT}
+    timeout: 20000
+- waitForAnimationToEnd
+- takeScreenshot: ${OUT}/${LANG_CODE}

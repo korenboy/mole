@@ -1,0 +1,52 @@
+# Store screenshots for one language. Run via capture.sh (passes every env var below).
+# Fresh install: onboarding, then the consent prompt is declined (nothing is collected).
+# Shots: 01 home, 02 word card, 03 discussion + running timer, 04 vote, 05 last-chance guess, 06 scoreboard.
+appId: com.korenapps.mole
+---
+- launchApp:
+    clearState: true
+    permissions: { all: allow }
+- runFlow: onboarding.yaml
+# The consent prompt always follows the tutorial on a fresh install: decline it (nothing is collected).
+- extendedWaitUntil:
+    visible: ${CONSENT_DECLINE}
+    timeout: 20000
+- tapOn: ${CONSENT_DECLINE}
+- extendedWaitUntil:
+    visible: ${NEW_GAME}
+    timeout: 20000
+- takeScreenshot: ${OUT}/01
+- tapOn: ${NEW_GAME}
+- runFlow: setup.yaml
+- evalScript: ${output.mole = ''}
+- evalScript: ${output.shot2 = false}
+# Pass the phone to every player; remember who is the mole, shoot the first word card.
+- runFlow:
+    file: reveal_player.yaml
+    env: { NAME: '${NAME1}' }
+- runFlow:
+    file: reveal_player.yaml
+    env: { NAME: '${NAME2}' }
+- runFlow:
+    file: reveal_player.yaml
+    env: { NAME: '${NAME3}' }
+- runFlow:
+    file: reveal_player.yaml
+    env: { NAME: '${NAME4}' }
+# Discussion: start the timer so the ring is running in the shot.
+- extendedWaitUntil:
+    visible: ${START_TIMER}
+    timeout: 15000
+- tapOn: ${START_TIMER}
+- waitForAnimationToEnd
+- takeScreenshot: ${OUT}/03
+- tapOn: ${START_VOTE}
+# Vote for the real mole so the last-chance screen is reached.
+- extendedWaitUntil:
+    visible: ${VOTE_TITLE}
+    timeout: 15000
+- waitForAnimationToEnd
+- takeScreenshot: ${OUT}/04
+- tapOn: '.*${output.mole}.*'
+- tapOn: ${CONFIRM_VOTE}
+- runFlow: last_chance.yaml

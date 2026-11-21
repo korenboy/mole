@@ -1,0 +1,34 @@
+appId: com.korenapps.mole
+---
+# After the vote: result -> last chance (guess, shot 05) -> scoreboard (shot 06).
+- extendedWaitUntil:
+    visible: ${LAST_CHANCE}
+    timeout: 15000
+- tapOn: ${LAST_CHANCE}
+- extendedWaitUntil:
+    visible: ${IM_MOLE}
+    timeout: 15000
+- tapOn: ${IM_MOLE}
+- extendedWaitUntil:
+    visible: ${PICK_WORD}
+    timeout: 15000
+# Show the word choices (the screen may open in typing mode).
+- runFlow:
+    when:
+      visible: ${OPTIONS_INSTEAD}
+    commands:
+      - tapOn: ${OPTIONS_INSTEAD}
+- waitForAnimationToEnd
+- takeScreenshot: ${OUT}/05
+- tapOn: ${GUESS_OPTION}
+- tapOn: ${SUBMIT}
+# Result screen -> scoreboard (shot 06).
+- extendedWaitUntil:
+    visible: ${SCOREBOARD}
+    timeout: 15000
+- tapOn: ${SCOREBOARD}
+- extendedWaitUntil:
+    visible: ${NEXT_ROUND}
+    timeout: 15000
+- waitForAnimationToEnd
+- takeScreenshot: ${OUT}/06

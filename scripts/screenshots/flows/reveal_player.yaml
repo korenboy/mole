@@ -1,0 +1,23 @@
+appId: com.korenapps.mole
+---
+# One player's turn: hold to reveal, note whether it is the mole, hide and pass.
+- extendedWaitUntil:
+    visible: ${HOLD}
+    timeout: 15000
+- longPressOn: ${HOLD}
+- extendedWaitUntil:
+    visible: ${HIDE_PASS}
+    timeout: 10000
+- runFlow:
+    when:
+      visible: ${MOLE_TITLE}
+    commands:
+      - evalScript: ${output.mole = NAME}
+- runFlow:
+    when:
+      notVisible: ${MOLE_TITLE}
+      true: ${output.shot2 === false}
+    commands:
+      - takeScreenshot: ${OUT}/02
+      - evalScript: ${output.shot2 = true}
+- tapOn: ${HIDE_PASS}

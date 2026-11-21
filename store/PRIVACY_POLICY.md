@@ -28,7 +28,7 @@ The app shows no ads. We do not track you across other companies' apps or websit
 ### Your choices
 
 - **Analytics and crash reports:** Collection is off by default and starts only after you agree on the prompt shown after the introduction ("I agree" or "Not now"; both options are equal). Until you choose, nothing is collected or sent. You can change your choice any time in Settings → Share anonymous usage, and "Reset data" in Settings returns the app to the unanswered, off state and asks again. Turning it off stops sending both usage analytics and crash reports for everything collected from then on. A crash report that was already captured before you switched it off may still be sent while Sentry shuts down.
-- You can delete all local data from Settings → Reset, or by deleting the app. Because the data we hold is anonymous and not linked to you, we generally cannot look up or delete a particular person's events; email us your approximate usage period and the app's install ID (shown in Settings if available) and we will do our best to remove it.
+- You can delete all local data from Settings → Reset data, or by deleting the app. Because the data we hold is anonymous and not linked to you, we generally cannot look up or delete a particular person's events; email us your approximate usage period and the app's install ID (shown in Settings if available) and we will do our best to remove it.
 
 ### Service providers (data processors) and locations
 
@@ -87,8 +87,8 @@ korenapps.support@gmail.com
 
 ### האפשרויות שלכם
 
-- **נתוני שימוש ודוחות קריסה:** האיסוף כבוי כברירת מחדל ומתחיל רק לאחר שאישרתם בחלון ההסכמה שמוצג אחרי ההקדמה ("מאשר/ת" או "לא עכשיו", שתי האפשרויות שוות). עד שתבחרו, שום דבר לא נאסף ולא נשלח. אפשר לשנות את הבחירה בכל רגע ב-הגדרות ← שיתוף נתוני שימוש אנונימיים, ו"איפוס נתונים" בהגדרות מחזיר את האפליקציה למצב שלפני הבחירה (כבוי) ושואל שוב. כיבוי מפסיק את שליחת נתוני השימוש וגם את דוחות הקריסה, לכל מה שנאסף מרגע זה. דוח קריסה שכבר נלכד לפני הכיבוי עשוי עדיין להישלח בזמן ש-Sentry נסגר.
-- אפשר למחוק את כל הנתונים המקומיים דרך הגדרות ← איפוס, או על ידי מחיקת האפליקציה. מאחר שהנתונים שבידינו אנונימיים ואינם מקושרים אליכם, בדרך כלל איננו יכולים לאתר או למחוק אירועים של אדם מסוים; כתבו לנו את תקופת השימוש המשוערת ומזהה ההתקנה (אם מוצג בהגדרות) ונעשה כמיטב יכולתנו.
+- **נתוני שימוש ודוחות קריסה:** האיסוף כבוי כברירת מחדל ומתחיל רק לאחר שאישרתם בחלון ההסכמה שמוצג אחרי ההקדמה ("מאשרים" או "לא עכשיו", שתי האפשרויות שוות). עד שתבחרו, שום דבר לא נאסף ולא נשלח. אפשר לשנות את הבחירה בכל רגע ב-הגדרות ← שיתוף נתוני שימוש אנונימיים, ו"איפוס נתונים" בהגדרות מחזיר את האפליקציה למצב שלפני הבחירה (כבוי) ושואל שוב. כיבוי מפסיק את שליחת נתוני השימוש וגם את דוחות הקריסה, לכל מה שנאסף מרגע זה. דוח קריסה שכבר נלכד לפני הכיבוי עשוי עדיין להישלח בזמן ש-Sentry נסגר.
+- אפשר למחוק את כל הנתונים המקומיים דרך הגדרות ← איפוס נתונים, או על ידי מחיקת האפליקציה. מאחר שהנתונים שבידינו אנונימיים ואינם מקושרים אליכם, בדרך כלל איננו יכולים לאתר או למחוק אירועים של אדם מסוים; כתבו לנו את תקופת השימוש המשוערת ומזהה ההתקנה (אם מוצג בהגדרות) ונעשה כמיטב יכולתנו.
 
 ### ספקי שירות (מעבדי מידע) ומיקומים
 

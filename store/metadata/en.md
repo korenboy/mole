@@ -59,7 +59,7 @@ FEATURES
 • Dark, moody noir design made for game night
 
 PRIVACY FIRST
-Player names and custom words never leave your phone. The app collects anonymous usage statistics and crash reports to improve the game, and you can switch the anonymous analytics off at any time in Settings.
+Player names and custom words never leave your phone. Data collection is off by default. Only if you agree on the consent screen are anonymous usage data and crash reports sent to help improve the game, and you can change this at any time in Settings.
 
 Perfect for family dinners, road trips, parties, classrooms and team events. Gather your friends, pass the phone – and find the mole.
 

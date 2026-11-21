@@ -27,4 +27,4 @@ Captions live in `scripts/screenshots/captions.json` (second line is drawn in am
 
 Tips: use friendly sample player names; never show real names. Raw captures should be taken on the 6.9" Pro Max simulator (1320x2868) so the frame fits without distortion. `raw/` and `final/` are for generated files; `.gitkeep` files keep the folders.
 
-Consent screen: the opt-in analytics prompt is not one of the 6 store shots, and the flag above keeps it out of them (consent stays off, nothing is collected; never set the flag in an EAS profile). For an extra capture, run a build without the flag on a fresh install (or Settings → Reset data) and use `CONSENT_SHOT=1 scripts/screenshots/capture.sh en|he`; it saves `store/screenshots/consent/<lang>.png`.
+Consent screen: the opt-in analytics prompt is not one of the 6 store shots, and the flag above keeps it out of them (consent stays off, nothing is collected; never set the flag in an EAS profile). For an extra capture, run a build without the flag on a fresh install (or Settings → Reset all data) and use `CONSENT_SHOT=1 scripts/screenshots/capture.sh en|he`; it saves `store/screenshots/consent/<lang>.png`.

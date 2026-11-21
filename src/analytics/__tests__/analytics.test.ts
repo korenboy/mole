@@ -45,6 +45,7 @@ jest.mock('posthog-react-native', () => ({
     identify: jest.fn(),
     optIn: jest.fn(),
     optOut: jest.fn(),
+    reset: jest.fn(),
   })),
 }));
 jest.mock('expo-application', () => ({
@@ -53,7 +54,10 @@ jest.mock('expo-application', () => ({
   applicationId: 'com.mole.test',
 }));
 jest.mock('expo-device', () => ({ osVersion: '18.0', modelName: 'iPhone' }));
-jest.mock('expo-crypto', () => ({ randomUUID: () => '00000000-0000-4000-8000-000000000000' }));
+jest.mock('expo-crypto', () => {
+  let n = 0; // distinct IDs so tests can tell "new ID" from "same ID"
+  return { randomUUID: () => `00000000-0000-4000-8000-${String(++n).padStart(12, '0')}` };
+});
 jest.mock('expo-constants', () => ({ __esModule: true, default: { expoConfig: {} } }));
 jest.mock('expo-router', () => ({ usePathname: () => '/home', router: { replace: jest.fn() } }));
 jest.mock('react-i18next', () => ({
@@ -392,6 +396,74 @@ describe('opt-in consent', () => {
     await clearAnonId();
     expect(getAnonId()).toBeNull();
     expect(await AS.getItem(ANON_ID_KEY)).toBeNull();
+  });
+
+  describe('install ID lifecycle', () => {
+    type AS = {
+      getItem: (k: string) => Promise<string | null>;
+      setItem: (k: string, v: string) => Promise<void>;
+      removeItem: (k: string) => Promise<void>;
+    };
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const storage = () => require('@react-native-async-storage/async-storage') as AS;
+
+    it('a returning opted-in user keeps the stored ID (not overwritten)', async () => {
+      await storage().setItem(ANON_ID_KEY, 'stored-id');
+      setAnalyticsEnabled(true);
+      await initTracking();
+      expect(getAnonId()).toBe('stored-id');
+      await new Promise((r) => setTimeout(r, 10));
+      expect(await storage().getItem(ANON_ID_KEY)).toBe('stored-id');
+    });
+
+    it('a failed storage read uses a one-off ID and never overwrites the stored one', async () => {
+      await storage().setItem(ANON_ID_KEY, 'stored-id');
+      // Once-only rejection; deliberately not restored (mockRestore would wipe the mock's own impl).
+      jest.spyOn(storage(), 'getItem').mockRejectedValueOnce(new Error('io'));
+      setAnalyticsEnabled(true);
+      await initTracking();
+      expect(getAnonId()).not.toBeNull();
+      expect(getAnonId()).not.toBe('stored-id');
+      await new Promise((r) => setTimeout(r, 10));
+      expect(await storage().getItem(ANON_ID_KEY)).toBe('stored-id');
+    });
+
+    it('Reset data resets the PostHog client; re-consent makes a NEW ID and identifies with it', async () => {
+      setAnalyticsEnabled(true);
+      await initTracking();
+      const oldId = getAnonId();
+      const client = PH.mock.results[0]?.value as { reset: jest.Mock; identify: jest.Mock };
+      setAnalyticsEnabled(false); // resetAll() flips consent off first
+      await clearAnonId();
+      expect(client.reset).toHaveBeenCalledTimes(1);
+      expect(getAnonId()).toBeNull();
+      setAnalyticsEnabled(true); // consent screen again
+      await new Promise((r) => setTimeout(r, 10));
+      const newId = getAnonId();
+      expect(newId).not.toBeNull();
+      expect(newId).not.toBe(oldId);
+      expect(client.identify).toHaveBeenLastCalledWith(newId);
+      expect(PH).toHaveBeenCalledTimes(1); // same client, no second constructor call
+      expect(await storage().getItem(ANON_ID_KEY)).toBe(newId);
+    });
+
+    it('Reset data does not create a PostHog client just to reset it', async () => {
+      setAnalyticsEnabled(false);
+      await initTracking(); // opted out: no client
+      await clearAnonId();
+      expect(PH).not.toHaveBeenCalled();
+    });
+
+    it('a reset during the startup load drops the stale ID and starts fresh', async () => {
+      await storage().setItem(ANON_ID_KEY, 'stored-id');
+      setAnalyticsEnabled(true);
+      const init = initTracking();
+      await clearAnonId(); // user taps Reset while the stored ID is still loading
+      setAnalyticsEnabled(true); // and consents again
+      await init;
+      expect(getAnonId()).not.toBe('stored-id');
+      expect(getAnonId()).not.toBeNull();
+    });
   });
 
   it('app_open / app_first_open go out only at the moment of agreement', async () => {

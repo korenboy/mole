@@ -15,6 +15,8 @@ export interface AnalyticsProvider {
   setSuperProps(props: Props): void;
   optIn(anonId: string): void | Promise<void>;
   optOut(): void | Promise<void>;
+  /** Forget the identity the SDK keeps in its own storage (data reset). Optional. */
+  reset?(): void;
 }
 
 export const noopProvider: AnalyticsProvider = {
@@ -75,6 +77,10 @@ export function createPostHogProvider(apiKey: string, host: string): AnalyticsPr
     },
     optOut() {
       return client?.optOut();
+    },
+    reset() {
+      id = null;
+      client?.reset();
     },
   };
 }

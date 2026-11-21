@@ -180,10 +180,19 @@ export function getProvider(): AnalyticsProvider {
   return provider;
 }
 
+/** Install-ID writes run strictly in call order (a reset's remove can never be overtaken by a set). */
+let idWrites: Promise<void> = Promise.resolve();
+function queueIdWrite(op: () => Promise<void>): Promise<void> {
+  idWrites = idWrites.then(op).catch(() => {});
+  return idWrites;
+}
+/** Bumped by clearAnonId() so an in-flight initTracking() can tell its loaded ID is stale. */
+let idEpoch = 0;
+
 /** New random install ID, persisted in the background. Only called once the user has agreed. */
 function createAnonId(): string {
   const fresh = randomUUID();
-  AsyncStorage.setItem(ANON_ID_KEY, fresh).catch(() => {});
+  void queueIdWrite(() => AsyncStorage.setItem(ANON_ID_KEY, fresh));
   return fresh;
 }
 
@@ -192,19 +201,25 @@ async function loadAnonId(): Promise<string> {
     const existing = await AsyncStorage.getItem(ANON_ID_KEY);
     if (existing) return existing;
   } catch {
-    // fall through to a fresh ID
+    // A failed read must not overwrite a valid stored ID: use a one-off in-memory ID.
+    return randomUUID();
   }
   return createAnonId();
 }
 
-/** Forget the install ID (memory and storage), e.g. on "Reset data". A new one is made on re-consent. */
+/**
+ * Forget the install ID everywhere (memory, storage, and the SDK's own persisted identity), e.g.
+ * on "Reset data". A new one is made on re-consent.
+ */
 export async function clearAnonId(): Promise<void> {
+  idEpoch++;
   anonId = null;
   try {
-    await AsyncStorage.removeItem(ANON_ID_KEY);
+    provider.reset?.();
   } catch {
     // ignore
   }
+  await queueIdWrite(() => AsyncStorage.removeItem(ANON_ID_KEY));
 }
 
 function buildSuperProps(): Props {
@@ -227,7 +242,11 @@ function buildSuperProps(): Props {
 export async function initTracking(): Promise<void> {
   try {
     // No install ID exists (or is read) before the user has agreed.
-    if (enabled) anonId = await loadAnonId();
+    const epoch = idEpoch;
+    if (enabled) {
+      const loaded = await loadAnonId();
+      if (enabled && epoch === idEpoch) anonId = loaded; // else a reset ran meanwhile: drop it
+    }
     superProps = buildSuperProps();
     const key = process.env.EXPO_PUBLIC_POSTHOG_KEY;
     if (key) {
@@ -237,7 +256,7 @@ export async function initTracking(): Promise<void> {
     // `enabled` is already the stored choice here (initMonitoring waits for consent), so an
     // opted-out install never identifies or captures anything.
     trackingInitialized = true;
-    if (enabled && !anonId) anonId = createAnonId(); // consent landed during the await above
+    if (enabled && !anonId) anonId = createAnonId(); // reset ran during the load: start fresh
     await provider.init({ anonId, superProps, enabled });
     if (!enabled) await provider.optOut();
   } catch {
@@ -254,6 +273,7 @@ export function __resetTrackingForTests(): void {
   enabledCallbacks = [];
   superProps = {};
   anonId = null;
+  idEpoch = 0;
   trackingInitialized = false;
   language = undefined;
 }

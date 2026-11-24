@@ -16,9 +16,9 @@ All events respect the opt-in consent (nothing is sent until the user agrees) an
   - duration: `duration_s`
   - result: `outcome`, which is richer than spy_caught / spy_won: `spy_caught_guessed`, `spy_caught_failed`, `spy_escaped`, `no_spy_correct`, `no_spy_wrong`. In PostHog, group `spy_escaped` as "spy won" and the two `spy_caught_*` values as "spy caught".
 - `play_again_tapped` has `source`:
-  - `next_round`: same game, another round. This does **not** fire `game_started`.
+  - `next_round`: same game, another round (fired only once the round actually started). This does **not** fire `game_started`.
   - `change_settings`: leads to setup and a new `game_started`.
-- `game_abandoned` (`step_name`: reveal, discussion, vote) fires only when a game is replaced or reset mid-round. The game screens have no exit button, and closing the app cannot be detected simply, so the reliable abandonment signal is the funnel itself: `game_started` without `round_completed`.
+- `game_abandoned` (`step_name`: reveal, discussion, vote, last_chance) fires only when a new game replaces one in progress, or `endGame()` runs mid-round (never on data reset). The game screens have no exit button, and closing the app cannot be detected simply, so the reliable abandonment signal is the funnel itself: `game_started` without `round_completed`.
 
 ## Build it in PostHog
 

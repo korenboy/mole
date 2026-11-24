@@ -41,9 +41,9 @@ Source of truth: `src/analytics/events.ts` (`EVENT_SCHEMA`). Helpers: `ev.<camel
 | `vote_submitted` | See event name; fired by the owning screen/flow | correct, skipped, spies | UI / state layer |
 | `spy_last_chance_shown` | See event name; fired by the owning screen/flow | options_count | UI / state layer |
 | `spy_guess_submitted` | See event name; fired by the owning screen/flow | correct, method | UI / state layer |
-| `round_completed` | Round outcome known | outcome, duration_s, round_number, players, spies, language, game_index_in_session | UI / state layer |
-| `play_again_tapped` | Scoreboard "next round" or "change settings" | game_index_in_session, language, source | UI / state layer |
-| `game_abandoned` | Game cut off before the results screen (store reset or replaced mid-game) | step_name | UI / state layer |
+| `round_completed` | Round outcome known | outcome, duration_s, round_number, players, spies, language, game_index_in_session (games started since app open: in memory, resets on cold start, counts games not rounds) | UI / state layer |
+| `play_again_tapped` | Scoreboard "next round" (only once the round started) or "change settings"; `source` = next_round or change_settings. Same tap as `next_round_clicked` / `change_settings_clicked`: use one per report | game_index_in_session, language, source | UI / state layer |
+| `game_abandoned` | `step_name` = reveal, discussion, vote or last_chance. Fires only when a new game replaces one in progress or `endGame()` is called mid-round without `report: false` (never on data reset). Closing the app is not detected. Mutually exclusive with `game_ended` | step_name | UI / state layer |
 | `scoreboard_viewed` | See event name; fired by the owning screen/flow | round_number | UI / state layer |
 | `next_round_clicked` | See event name; fired by the owning screen/flow | round_number | UI / state layer |
 | `change_settings_clicked` | See event name; fired by the owning screen/flow | round_number | UI / state layer |
@@ -62,7 +62,7 @@ Source of truth: `src/analytics/events.ts` (`EVENT_SCHEMA`). Helpers: `ev.<camel
 | `rtl_reload` | See event name; fired by the owning screen/flow | to_language, rtl | UI / state layer |
 
 ## Super properties
-`app_version`, `build_number`, `os`, `os_version`, `device_model`, `language`, `is_dev` (set via `setAnalyticsContext({language})`), plus an anonymous install id (`expo-crypto` random UUID in AsyncStorage `mole.analytics.anonId`, used as PostHog distinct id; no device identifiers). The id is **created only after the user agrees** (at startup for a returning opted-in user, or at the moment of a late opt-in from the consent screen / Settings); a decliner or an unanswered install never has one. "Reset data" deletes it (`clearAnonId()`: memory, AsyncStorage, and the PostHog client's own stored identity via the provider's `reset()`; no client is created just for the reset) and a new one is made on re-consent. ID writes are serialised so a reset can't be overtaken by a pending write, and a failed storage read never overwrites a stored ID.
+`app` (`mole`), `environment`, `app_version`, `build_number`, `os`, `os_version`, `device_model`, `language`, `is_dev` (set via `setAnalyticsContext({language})`). An event-level `language` (game_started, round_completed, play_again_tapped) overrides the super property and is the game's word-bank language, plus an anonymous install id (`expo-crypto` random UUID in AsyncStorage `mole.analytics.anonId`, used as PostHog distinct id; no device identifiers). The id is **created only after the user agrees** (at startup for a returning opted-in user, or at the moment of a late opt-in from the consent screen / Settings); a decliner or an unanswered install never has one. "Reset data" deletes it (`clearAnonId()`: memory, AsyncStorage, and the PostHog client's own stored identity via the provider's `reset()`; no client is created just for the reset) and a new one is made on re-consent. ID writes are serialised so a reset can't be overtaken by a pending write, and a failed storage read never overwrites a stored ID.
 
 ## Privacy rules
 - No free text ever: property kinds are only `num`, `bool`, `enum`, `enumList`, `devKey` (`/^[A-Za-z0-9_.:-]{1,80}$/`, developer ids such as i18n keys). `sanitize()` drops unknown props and mismatching values; numbers are finite and rounded to 3 decimals.

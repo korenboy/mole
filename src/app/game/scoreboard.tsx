@@ -52,13 +52,14 @@ export default function Scoreboard() {
   const nextRound = () =>
     tap(() => {
       ev.nextRoundClicked({ round_number: roundNumber });
-      ev.playAgainTapped({
-        game_index_in_session: getGameIndexInSession(),
-        language: settings.language,
-        source: 'next_round',
-      });
       const res = useGameStore.getState().startNextRound();
-      if (!res.ok) {
+      if (res.ok) {
+        ev.playAgainTapped({
+          game_index_in_session: getGameIndexInSession(),
+          language: settings.language,
+          source: 'next_round',
+        });
+      } else {
         ev.errorShown({ screen: 'scoreboard', code: 'word_bank_empty' });
         setEmptyPool(true);
       }
@@ -70,16 +71,17 @@ export default function Scoreboard() {
     leaveTo('/home', () => useGameStore.getState().endGame());
     void maybeAutoReview(played);
   };
-  const doChange = () => {
-    ev.changeSettingsClicked({ round_number: roundNumber });
-    ev.playAgainTapped({
-      game_index_in_session: getGameIndexInSession(),
-      language: settings.language,
-      source: 'change_settings',
+  const doChange = () =>
+    tap(() => {
+      ev.changeSettingsClicked({ round_number: roundNumber });
+      ev.playAgainTapped({
+        game_index_in_session: getGameIndexInSession(),
+        language: settings.language,
+        source: 'change_settings',
+      });
+      setConfirm(null);
+      leaveTo('/setup', () => useGameStore.getState().endGame({ report: false }));
     });
-    setConfirm(null);
-    leaveTo('/setup', () => useGameStore.getState().endGame({ report: false }));
-  };
 
   return (
     <ScreenBoundary screen="scoreboard">

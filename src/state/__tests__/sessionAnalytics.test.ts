@@ -40,14 +40,31 @@ describe('session analytics', () => {
     expect(evm.gameStarted).not.toHaveBeenCalled();
   });
 
-  it('game_abandoned fires with the step when cut off before results', () => {
+  it('game_abandoned fires once with the step, and not game_ended, on a mid-round end', () => {
     g().startGame(mk());
-    g().endGame({ report: false });
+    g().endGame();
+    expect(evm.gameAbandoned).toHaveBeenCalledTimes(1);
     expect(evm.gameAbandoned).toHaveBeenCalledWith({ step_name: 'reveal' });
+    expect(evm.gameEnded).not.toHaveBeenCalled();
   });
 
-  it('game_abandoned does not fire on a normal end from the scoreboard or when idle', () => {
+  it('endGame with report:false (data reset, change settings) sends neither event', () => {
+    g().startGame(mk());
     g().endGame({ report: false });
     expect(evm.gameAbandoned).not.toHaveBeenCalled();
+    expect(evm.gameEnded).not.toHaveBeenCalled();
+  });
+
+  it('starting a game over one in progress reports the old one as abandoned once', () => {
+    g().startGame(mk());
+    g().startGame(mk());
+    expect(evm.gameAbandoned).toHaveBeenCalledTimes(1);
+    expect(evm.gameStarted).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not report anything when idle', () => {
+    g().endGame();
+    expect(evm.gameAbandoned).not.toHaveBeenCalled();
+    expect(evm.gameEnded).not.toHaveBeenCalled();
   });
 });

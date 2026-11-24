@@ -122,7 +122,9 @@ export function __resetGameIndexForTests(): void {
   gameIndexInSession = 0;
 }
 
-const ABANDON_STEPS = ['reveal', 'discussion', 'vote'] as const;
+const ABANDON_STEPS = ['reveal', 'discussion', 'vote', 'last_chance'] as const;
+
+const isAbandonPhase = (phase: GamePhase): boolean => ABANDON_STEPS.some((s) => s === phase);
 
 /** Fires game_abandoned if a game is cut off before the results screen. */
 function reportAbandon(phase: GamePhase): void {
@@ -423,14 +425,17 @@ export const useGameStore = create<GameState>()((set, get) => {
 
     endGame: (opts) => {
       const { gameStartedAt, roundsPlayed, phase } = get();
-      reportAbandon(phase);
-      if (phase !== 'idle' && opts?.report !== false) {
-        safe(() =>
-          ev.gameEnded({
-            rounds_played: roundsPlayed,
-            duration_s: secondsSince(gameStartedAt, Date.now()),
-          }),
-        );
+      if (opts?.report !== false) {
+        // Mutually exclusive: a game cut off before results is abandoned, not "ended".
+        if (isAbandonPhase(phase)) reportAbandon(phase);
+        else if (phase !== 'idle') {
+          safe(() =>
+            ev.gameEnded({
+              rounds_played: roundsPlayed,
+              duration_s: secondsSince(gameStartedAt, Date.now()),
+            }),
+          );
+        }
       }
       set({ ...initialData });
     },

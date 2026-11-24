@@ -74,6 +74,8 @@ export const EVENT_SCHEMA = {
     difficulty: en(DIFFICULTY_SETTINGS),
     timer_minutes: num,
     language: lang,
+    /** 1 for the first game since app open, 2 for the second... (in-memory, resets on cold start). */
+    game_index_in_session: num,
   },
   round_started: { round_number: num, players: num, spies: num },
   reveal_started: { round_number: num, players: num },
@@ -95,7 +97,17 @@ export const EVENT_SCHEMA = {
     round_number: num,
     players: num,
     spies: num,
+    language: lang,
+    game_index_in_session: num,
   },
+  /** Scoreboard "next round" or "change settings": the player chose to keep playing. */
+  play_again_tapped: {
+    game_index_in_session: num,
+    language: lang,
+    source: en(['next_round', 'change_settings']),
+  },
+  /** Game left before the results screen (only detectable when the store is reset mid-game). */
+  game_abandoned: { step_name: en(['reveal', 'discussion', 'vote']) },
   scoreboard_viewed: { round_number: num },
   next_round_clicked: { round_number: num },
   change_settings_clicked: { round_number: num },

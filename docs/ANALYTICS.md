@@ -26,7 +26,7 @@ Source of truth: `src/analytics/events.ts` (`EVENT_SCHEMA`). Helpers: `ev.<camel
 | `setup_timer_changed` | See event name; fired by the owning screen/flow | minutes | UI / state layer |
 | `custom_word_added` | See event name; fired by the owning screen/flow | count | UI / state layer |
 | `custom_word_removed` | See event name; fired by the owning screen/flow | count | UI / state layer |
-| `game_started` | Game created from setup | players, spies, spies_mode, categories_count, category_ids, difficulty, timer_minutes, language | UI / state layer |
+| `game_started` | Game created from setup | players, spies, spies_mode, categories_count, category_ids, difficulty, timer_minutes, language, game_index_in_session | UI / state layer |
 | `round_started` | See event name; fired by the owning screen/flow | round_number, players, spies | UI / state layer |
 | `reveal_started` | See event name; fired by the owning screen/flow | round_number, players | UI / state layer |
 | `card_revealed` | See event name; fired by the owning screen/flow | position, role | UI / state layer |
@@ -41,7 +41,9 @@ Source of truth: `src/analytics/events.ts` (`EVENT_SCHEMA`). Helpers: `ev.<camel
 | `vote_submitted` | See event name; fired by the owning screen/flow | correct, skipped, spies | UI / state layer |
 | `spy_last_chance_shown` | See event name; fired by the owning screen/flow | options_count | UI / state layer |
 | `spy_guess_submitted` | See event name; fired by the owning screen/flow | correct, method | UI / state layer |
-| `round_completed` | Round outcome known | outcome, duration_s, round_number, players, spies | UI / state layer |
+| `round_completed` | Round outcome known | outcome, duration_s, round_number, players, spies, language, game_index_in_session | UI / state layer |
+| `play_again_tapped` | Scoreboard "next round" or "change settings" | game_index_in_session, language, source | UI / state layer |
+| `game_abandoned` | Game cut off before the results screen (store reset or replaced mid-game) | step_name | UI / state layer |
 | `scoreboard_viewed` | See event name; fired by the owning screen/flow | round_number | UI / state layer |
 | `next_round_clicked` | See event name; fired by the owning screen/flow | round_number | UI / state layer |
 | `change_settings_clicked` | See event name; fired by the owning screen/flow | round_number | UI / state layer |

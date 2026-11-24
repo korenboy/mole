@@ -110,6 +110,26 @@ export function __setGameRng(rng: Rng | null): void {
 }
 const getRng = (): Rng => rngOverride ?? createRng();
 
+/** Games started since app open (in memory on purpose: "first game this session"). */
+let gameIndexInSession = 0;
+
+export function getGameIndexInSession(): number {
+  return gameIndexInSession;
+}
+
+/** Test helper. */
+export function __resetGameIndexForTests(): void {
+  gameIndexInSession = 0;
+}
+
+const ABANDON_STEPS = ['reveal', 'discussion', 'vote'] as const;
+
+/** Fires game_abandoned if a game is cut off before the results screen. */
+function reportAbandon(phase: GamePhase): void {
+  const step = ABANDON_STEPS.find((s) => s === phase);
+  if (step) safe(() => ev.gameAbandoned({ step_name: step }));
+}
+
 function secondsSince(t: number | null, now: number): number {
   return t === null ? 0 : Math.max(0, Math.round((now - t) / 1000));
 }
@@ -229,6 +249,8 @@ export const useGameStore = create<GameState>()((set, get) => {
         round_number: round.roundNumber,
         players: settings.playerNames.length,
         spies: round.spyIndices.length,
+        language: settings.language,
+        game_index_in_session: gameIndexInSession,
       }),
     );
   };
@@ -247,13 +269,16 @@ export const useGameStore = create<GameState>()((set, get) => {
       }
       const settings: GameSettings = { ...input, playerNames: names };
       const now = Date.now();
+      const previousPhase = get().phase;
       const res = beginRound(settings, 1, now, {
         sessionScores: names.map(() => 0),
         roundsPlayed: 0,
         gameStartedAt: now,
       });
       if (!res.ok) return res;
+      reportAbandon(previousPhase); // a game still in progress was replaced
       usePlayersStore.getState().rememberNames(opts?.rememberNames ?? names);
+      gameIndexInSession += 1;
       safe(() =>
         ev.gameStarted({
           players: names.length,
@@ -264,6 +289,7 @@ export const useGameStore = create<GameState>()((set, get) => {
           difficulty: settings.difficulty,
           timer_minutes: settings.timerMinutes,
           language: settings.language,
+          game_index_in_session: gameIndexInSession,
         }),
       );
       return res;
@@ -397,6 +423,7 @@ export const useGameStore = create<GameState>()((set, get) => {
 
     endGame: (opts) => {
       const { gameStartedAt, roundsPlayed, phase } = get();
+      reportAbandon(phase);
       if (phase !== 'idle' && opts?.report !== false) {
         safe(() =>
           ev.gameEnded({

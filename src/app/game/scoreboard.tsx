@@ -16,7 +16,7 @@ import {
 } from '@/components';
 import { SCORING } from '@/engine';
 import { ltrIsolate } from '@/i18n';
-import { useGameStore } from '@/state';
+import { getGameIndexInSession, useGameStore } from '@/state';
 import { colors, MIN_TARGET, radii, spacing } from '@/theme';
 
 const MEDALS = ['#E0A526', '#B8B8C0', '#B07A4A'];
@@ -52,6 +52,11 @@ export default function Scoreboard() {
   const nextRound = () =>
     tap(() => {
       ev.nextRoundClicked({ round_number: roundNumber });
+      ev.playAgainTapped({
+        game_index_in_session: getGameIndexInSession(),
+        language: settings.language,
+        source: 'next_round',
+      });
       const res = useGameStore.getState().startNextRound();
       if (!res.ok) {
         ev.errorShown({ screen: 'scoreboard', code: 'word_bank_empty' });
@@ -67,6 +72,11 @@ export default function Scoreboard() {
   };
   const doChange = () => {
     ev.changeSettingsClicked({ round_number: roundNumber });
+    ev.playAgainTapped({
+      game_index_in_session: getGameIndexInSession(),
+      language: settings.language,
+      source: 'change_settings',
+    });
     setConfirm(null);
     leaveTo('/setup', () => useGameStore.getState().endGame({ report: false }));
   };

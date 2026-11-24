@@ -106,7 +106,9 @@ export default ({ config }: { config: ExpoConfig }): ExpoConfig => ({
   // is disabled, and expo-updates is disabled without an update URL. So once EAS_PROJECT_ID is set
   // we point `url` at the EAS Update endpoint but NEVER check for updates automatically and never
   // publish any (checkAutomatically: 'NEVER'); the app always runs its embedded bundle.
-  runtimeVersion: { policy: 'appVersion' },
+  // Manual value: a local ios/ dir makes EAS treat the project as bare, which rejects policies.
+  // Keep in sync with `version` above when native code changes.
+  runtimeVersion: '1.0.0',
   updates: projectId
     ? {
         enabled: true,

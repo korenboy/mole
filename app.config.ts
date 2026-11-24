@@ -17,7 +17,7 @@ export default ({ config }: { config: ExpoConfig }): ExpoConfig => ({
   slug: 'mole',
   owner: 'kokoboy',
   scheme: 'mole',
-  version: '1.0.0',
+  version: '1.0.1',
   orientation: 'portrait',
   userInterfaceStyle: 'dark',
   backgroundColor: BG,
@@ -112,7 +112,7 @@ export default ({ config }: { config: ExpoConfig }): ExpoConfig => ({
   // publish any (checkAutomatically: 'NEVER'); the app always runs its embedded bundle.
   // Manual value: a local ios/ dir makes EAS treat the project as bare, which rejects policies.
   // Keep in sync with `version` above when native code changes.
-  runtimeVersion: '1.0.0',
+  runtimeVersion: '1.0.1',
   updates: projectId
     ? {
         enabled: true,

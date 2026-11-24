@@ -27,6 +27,7 @@ import { getWordBank } from '../words';
 import { useCustomWordsStore } from './useCustomWordsStore';
 import { MAX_RECENT_WORDS, useHistoryStore } from './useHistoryStore';
 import { usePlayersStore } from './usePlayersStore';
+import { recordRoundCompleted } from './reviewPrompt';
 import { useStatsStore } from './useStatsStore';
 
 export type GamePhase =
@@ -244,6 +245,7 @@ export const useGameStore = create<GameState>()((set, get) => {
     useStatsStore
       .getState()
       .applyRound(settings.playerNames, round.roles, winners, points, round.roundNumber === 1, now);
+    safe(() => void recordRoundCompleted());
     safe(() =>
       ev.roundCompleted({
         outcome,

@@ -16,6 +16,7 @@ export * from './useCustomWordsStore';
 export * from './useHistoryStore';
 export * from './useStatsStore';
 export * from './useGameStore';
+export * from './reviewPrompt';
 
 const persistedStores = [
   useSettingsStore,

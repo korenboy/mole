@@ -10,13 +10,12 @@ import {
   Card,
   ConfirmDialog,
   Screen,
-  maybeAutoReview,
   useGamePhaseGuard,
   useTapGuard,
 } from '@/components';
 import { SCORING } from '@/engine';
 import { ltrIsolate } from '@/i18n';
-import { getGameIndexInSession, useGameStore } from '@/state';
+import { getGameIndexInSession, maybeRequestReview, useGameStore } from '@/state';
 import { colors, MIN_TARGET, radii, spacing } from '@/theme';
 
 const MEDALS = ['#E0A526', '#B8B8C0', '#B07A4A'];
@@ -34,7 +33,9 @@ export default function Scoreboard() {
   const [emptyPool, setEmptyPool] = useState(false);
 
   useEffect(() => {
-    if (ok) ev.scoreboardViewed({ round_number: roundNumber });
+    if (!ok) return;
+    ev.scoreboardViewed({ round_number: roundNumber });
+    void maybeRequestReview();
   }, [ok, roundNumber]);
 
   const ranking = useMemo(() => {
@@ -66,10 +67,8 @@ export default function Scoreboard() {
     });
 
   const doEnd = () => {
-    const played = useGameStore.getState().roundsPlayed;
     setConfirm(null);
     leaveTo('/home', () => useGameStore.getState().endGame());
-    void maybeAutoReview(played);
   };
   const doChange = () =>
     tap(() => {

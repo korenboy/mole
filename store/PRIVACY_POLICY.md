@@ -1,6 +1,6 @@
 # Privacy Policy – Mole
 
-**Effective date:** 2026-11-19 · **Developer:** Koren Apps · **Contact:** korenapps.support@gmail.com
+**Effective date:** 2026-11-24 · **Developer:** Koren Apps · **Contact:** korenapps.support@gmail.com
 
 Hosted copy: `store/web/privacy/index.html` (publish it and use that URL in App Store Connect). Keep both in sync.
 
@@ -14,7 +14,7 @@ Player names, custom words, game settings, scores and all-time stats are stored 
 
 ### What we collect
 
-1. **Anonymous usage analytics (PostHog).** Events such as which screens were viewed, that a game was started or finished, and counts and choices of game settings (for example number of players, category, difficulty, language, whether the timer was on). Each event carries an anonymous, randomly generated install ID (created only after you agree, and deleted by "Reset all data") that is not linked to your name, email, account or any other identity, plus basic device information: device model, operating system version, app version and language.
+1. **Anonymous usage analytics (PostHog).** Events such as which screens were viewed; that a game was started; the result of a round (an outcome category, for example whether the spy was caught) and how long it took; whether players continued to another round or changed settings; the step at which a game was abandoned, when that can be detected; and counts and choices of game settings (for example number of players, number of spies, category, difficulty, language, whether the timer was on). Player names and words are never sent, and nothing is sent before you agree. Each event carries an anonymous, randomly generated install ID (created only after you agree, and deleted by "Reset all data") that is not linked to your name, email, account or any other identity, plus basic device and app information: device model, operating system version, app version, build number, language, and whether the build is a development build.
 2. **Crash reports (Sentry).** If the app crashes or hits an error, we receive diagnostic data: the error and stack trace, device model, OS and app version, with no install ID, name or game content attached. They are collected only if you agree and while "Share anonymous usage" is on. A report also carries a short trail of recent in-app actions (event names with fixed setting values, and screen names), never names or words.
 
 ### What we never collect
@@ -64,7 +64,7 @@ korenapps.support@gmail.com
 
 # מדיניות פרטיות – חפרפרת
 
-**תאריך תחולה:** 2026-11-19 · **מפתח:** Koren Apps · **יצירת קשר:** korenapps.support@gmail.com
+**תאריך תחולה:** 2026-11-24 · **מפתח:** Koren Apps · **יצירת קשר:** korenapps.support@gmail.com
 
 חפרפרת ("האפליקציה") היא משחק מסיבה להעברת הטלפון, שפועל ללא אינטרנט. בנינו אותה כך שתאסוף כמה שפחות מידע. להלן בדיוק מה נאסף.
 
@@ -74,7 +74,7 @@ korenapps.support@gmail.com
 
 ### מה אנחנו אוספים
 
-1. **נתוני שימוש אנונימיים (PostHog).** אירועים כמו אילו מסכים נצפו, שמשחק התחיל או הסתיים, וכמות ובחירות של הגדרות משחק (למשל מספר שחקנים, קטגוריה, רמת קושי, שפה, והאם הטיימר פעיל). לכל אירוע מצורף מזהה התקנה אנונימי שנוצר באופן אקראי (רק לאחר שאישרתם, ונמחק ב"איפוס כל הנתונים") ואינו קשור לשם, לאימייל, לחשבון או לכל זהות אחרת, וכן מידע בסיסי על המכשיר: דגם, גרסת מערכת הפעלה, גרסת אפליקציה ושפה.
+1. **נתוני שימוש אנונימיים (PostHog).** אירועים כמו אילו מסכים נצפו; שמשחק התחיל; תוצאת סבב (קטגוריית תוצאה, למשל האם המרגל נתפס) וכמה זמן הוא ארך; האם השחקנים המשיכו לסבב נוסף או שינו הגדרות; באיזה שלב נעזב משחק, כשהדבר מזוהה; וכמות ובחירות של הגדרות משחק (למשל מספר שחקנים, מספר מרגלים, קטגוריה, רמת קושי, שפה, והאם הטיימר פעיל). שמות שחקנים ומילים אינם נשלחים לעולם, ושום דבר אינו נשלח לפני שאישרתם. לכל אירוע מצורף מזהה התקנה אנונימי שנוצר באופן אקראי (רק לאחר שאישרתם, ונמחק ב"איפוס כל הנתונים") ואינו קשור לשם, לאימייל, לחשבון או לכל זהות אחרת, וכן מידע בסיסי על המכשיר והאפליקציה: דגם, גרסת מערכת הפעלה, גרסת אפליקציה, מספר build, שפה, והאם זו גרסת פיתוח.
 2. **דוחות קריסה (Sentry).** אם האפליקציה קורסת או נתקלת בשגיאה, אנחנו מקבלים נתוני אבחון: השגיאה ו-stack trace, דגם המכשיר, מערכת ההפעלה וגרסת האפליקציה, ללא מזהה התקנה, שם או תוכן משחק. הם נאספים רק אם אישרתם וכשהאפשרות "שיתוף נתוני שימוש אנונימיים" פעילה. לדוח מצורף גם שובל קצר של פעולות אחרונות באפליקציה (שמות אירועים עם ערכי הגדרות קבועים, ושמות מסכים), אף פעם לא שמות או מילים.
 
 ### מה אנחנו לעולם לא אוספים

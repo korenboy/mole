@@ -83,7 +83,11 @@ export default ({ config }: { config: ExpoConfig }): ExpoConfig => ({
           NSPrivacyCollectedDataType: 'NSPrivacyCollectedDataTypeOtherDiagnosticData',
           NSPrivacyCollectedDataTypeLinked: false,
           NSPrivacyCollectedDataTypeTracking: false,
-          NSPrivacyCollectedDataTypePurposes: ['NSPrivacyCollectedDataTypePurposeAppFunctionality'],
+          // Device model, OS/app version and build number also go to PostHog with analytics events.
+          NSPrivacyCollectedDataTypePurposes: [
+            'NSPrivacyCollectedDataTypePurposeAppFunctionality',
+            'NSPrivacyCollectedDataTypePurposeAnalytics',
+          ],
         },
         {
           // Random per-install analytics ID (conservative declaration, see store/APP_PRIVACY_LABELS.md).

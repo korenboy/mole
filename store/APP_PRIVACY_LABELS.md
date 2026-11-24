@@ -13,11 +13,11 @@ App Store Connect → your app → **App Privacy** → Get Started. Must match `
 | Identifiers → **Device ID** (random install ID; see below) | Yes | Analytics | **No** | **No** |
 | Diagnostics → **Crash Data** | Yes | App Functionality | **No** | **No** |
 | Diagnostics → **Performance Data** | Yes | App Functionality | **No** | **No** |
-| Diagnostics → **Other Diagnostic Data** | Yes | App Functionality | **No** | **No** |
+| Diagnostics → **Other Diagnostic Data** | Yes | App Functionality, Analytics | **No** | **No** |
 
-Optionally add "Analytics" as a second purpose for the diagnostics rows if you use Sentry data to study stability trends; "App Functionality" alone is enough for crash fixing.
+Other Diagnostic Data carries "Analytics" as a second purpose because device model, OS version, app version and build number are sent to PostHog with analytics events. Crash Data and Performance Data (Sentry) stay "App Functionality" only.
 
-Everything else (Contact Info, Health, Financial, Location, Sensitive, Contacts, User Content, Browsing/Search History, Purchases, Identifiers, Other Data): **Not collected**.
+Everything else (Contact Info, Health, Financial, Location, Sensitive, Contacts, User Content, Browsing/Search History, Purchases, Identifiers other than Device ID, Other Data): **Not collected**.
 
 ## The anonymous install ID: Identifiers → "Device ID" / "User ID"?
 Apple defines Device ID as a device-level ID such as IDFV or IDFA, and User ID as an account/identity-linked ID. The app generates a **random UUID only after the user agrees to analytics** (none exists before or if they decline; "Reset all data" deletes it), stores it only locally and sends it with analytics events; it is not derived from the device, not shared across apps, and not connected to any identity.

@@ -5,9 +5,9 @@ Character counts are Unicode characters (App Store Connect counts the same way).
 | Field | Limit | Count |
 |---|---|---|
 | Name | 30 | 19 |
-| Subtitle | 30 | 22 |
+| Subtitle | 30 | 27 |
 | Promotional text | 170 | 154 |
-| Keywords | 100 | 96 |
+| Keywords | 100 | 98 |
 | Description | 4000 | 1855 |
 
 ## Name (19/30)
@@ -15,9 +15,9 @@ Character counts are Unicode characters (App Store Connect counts the same way).
 Mole – Find the Spy
 ```
 
-## Subtitle (22/30)
+## Subtitle (27/30)
 ```
-Offline spy party game
+Offline imposter party game
 ```
 
 ## Promotional text (154/170)
@@ -25,10 +25,10 @@ Offline spy party game
 Pass one phone, share one secret word – and find the mole before they fool you. 3–12 players, no accounts, no internet, no ads. Play in English or Hebrew.
 ```
 
-## Keywords (96/100)
+## Keywords (98/100)
 No spaces after commas, no competitor names or trademarks, and words already in the name/subtitle are not repeated.
 ```
-spy,mole,party game,word game,social deduction,pass and play,offline,friends,family,bluff,hebrew
+impostor,undercover,social,deduction,pass,play,word,group,friends,family,bluff,hidden,role,traitor
 ```
 
 ## Description

@@ -11,7 +11,6 @@ export default function OnboardingTutorial() {
 
   useEffect(() => {
     if (!onboardingClock.startedAt) onboardingClock.startedAt = Date.now();
-    ev.howtoOpened({ source: 'onboarding' });
   }, []);
 
   const finish = () => {

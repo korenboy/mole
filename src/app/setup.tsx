@@ -132,6 +132,10 @@ export default function Setup() {
         ? autoSpyCount(playerCount)
         : 0;
 
+  const namedCount = names.slice(0, playerCount).filter((n) => n.trim()).length;
+  // Friendly, non-blocking nudge: fewer than MIN_PLAYERS real names typed (blanks become "Player N").
+  const needMoreNames = playerCount < MIN_PLAYERS || namedCount < MIN_PLAYERS;
+
   const reason =
     effectiveCategories.length === 0
       ? t('setup.reasonNoCategories')
@@ -175,6 +179,10 @@ export default function Setup() {
             {reason ? (
               <AppText variant="caption" color="danger" center>
                 {reason}
+              </AppText>
+            ) : needMoreNames ? (
+              <AppText variant="caption" color="muted" center>
+                {t('setup.needPlayers', { min: MIN_PLAYERS, count: namedCount })}
               </AppText>
             ) : null}
             <Button

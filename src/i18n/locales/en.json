@@ -78,6 +78,7 @@
   },
   "setup": {
     "title": "New game",
+    "needPlayers": "Tip: add at least {{min}} player names ({{count}} so far). Empty slots become \"Player 1\", \"Player 2\"…",
     "howTo": "How to play",
     "players": {
       "title": "Players",

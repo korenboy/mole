@@ -1,109 +1,127 @@
 # Mole · חפרפרת
 
-A pass-and-play "find the spy" party game for iOS. One phone, 3–12 players, fully offline,
-Hebrew + English (full RTL). Built with Expo SDK 58, React Native, TypeScript (strict),
-expo-router, Zustand and Reanimated.
+**A pass-and-play "find the spy" party game for iOS. One phone, 3–12 players, fully offline, in Hebrew and English with full RTL support.**
 
-- Architecture: [ARCHITECTURE.md](ARCHITECTURE.md)
-- Analytics taxonomy: [docs/ANALYTICS.md](docs/ANALYTICS.md)
-- i18n / RTL guide: [docs/I18N.md](docs/I18N.md)
-- App Store material & release checklist: [store/](store/README.md) · [store/RELEASE_CHECKLIST.md](store/RELEASE_CHECKLIST.md)
+[![Download on the App Store](https://img.shields.io/badge/App_Store-Mole_–_Find_the_Spy-black?logo=apple)](https://apps.apple.com/il/app/mole-find-the-spy/id6836783434)
 
-## Requirements
+Everyone except the spy(s) sees a secret word. The group discusses and votes on who is bluffing. A caught spy gets one last chance to guess the word.
 
-- Node 20+ (tested with Node 24) and npm
-- Xcode 16+ with an iOS Simulator (for local native builds), or an Expo account for EAS cloud builds
-- An iPhone for on-device testing (development build)
+## Screenshots
 
-## Install
+<!-- TODO: add screenshots to docs/screenshots/ (see docs/screenshots/README.md), then uncomment:
+<p>
+  <img src="docs/screenshots/home.png" width="180" alt="Home" />
+  <img src="docs/screenshots/setup.png" width="180" alt="Setup" />
+  <img src="docs/screenshots/reveal.png" width="180" alt="Hold to reveal" />
+  <img src="docs/screenshots/vote.png" width="180" alt="Vote" />
+  <img src="docs/screenshots/result-he.png" width="180" alt="Result (Hebrew, RTL)" />
+</p>
+-->
+
+_Screenshots coming soon._
+
+## Features
+
+- **Pass-and-play for 3–12 players** on a single device, no accounts and no network needed.
+- **Hold-to-reveal secret cards:** each player reveals their role privately and cannot go back.
+- **Flexible spy rules:** automatic, manual or random spy count (including zero-spy rounds), with two-spy teams.
+- **Last-chance guess:** a caught spy picks from 4–6 options or types a guess (typo-tolerant, niqqud- and punctuation-insensitive matching).
+- **Word banks in Hebrew and English:** 12 categories each, with difficulty levels and your own custom words.
+- **Scoring and stats:** per-session scoreboard and all-time per-player stats.
+- **Full RTL:** the whole UI flips for Hebrew, and mixed-direction text such as Latin names inside Hebrew sentences is handled.
+- **Privacy-first:** analytics are opt-in, and crash reporting is the only default telemetry.
+
+## Tech stack
+
+| Area | Choice |
+| --- | --- |
+| App | Expo SDK 58, React Native 0.88, React 19, TypeScript (strict) |
+| Navigation | expo-router (file-based, typed routes) |
+| State | Zustand, persisted with AsyncStorage |
+| Animation | Reanimated 4, react-native-svg |
+| i18n | i18next + react-i18next, expo-localization |
+| Monitoring | Sentry (crashes), PostHog (opt-in product analytics) |
+| Quality | Jest (jest-expo), ESLint + Prettier, custom i18n and word-bank validators |
+| Delivery | EAS Build / Submit |
+
+## Architecture
+
+The code is split so that **game rules never depend on React**:
+
+```
+src/app/            expo-router screens (thin)
+src/components/     reusable UI (ClassifiedCard, Stamp, HoldToRevealButton, …)
+src/engine/         pure TypeScript game engine: roles, words, voting, scoring (unit tested)
+src/state/          Zustand stores; the game store owns the phase machine
+src/words/          he.json / en.json word banks + validator
+src/i18n/           i18next setup, RTL handling, locales
+src/analytics/      typed events, Sentry, local diagnostics log
+src/entitlements/   feature flags for a possible future "Pro" tier (all unlocked)
+scripts/            asset generation, i18n checks, screenshot pipeline
+store/              App Store metadata, privacy policy, release checklist
+```
+
+Game flow: `reveal → discussion → vote → result → (last chance) → scoreboard`. The game store is the source of truth for the phase, and each game screen redirects to the one matching the store, which guards against stale navigation and deep links. See [ARCHITECTURE.md](ARCHITECTURE.md) for the full design, the engine API and the data model.
+
+More docs: [Analytics taxonomy](docs/ANALYTICS.md) · [i18n / RTL guide](docs/I18N.md) · [App Store material](store/README.md)
+
+## Running locally
+
+**Requirements:** Node 20+ (tested with Node 24), npm, and Xcode 16+ with an iOS Simulator (or an Expo account for EAS cloud builds).
 
 ```bash
 npm install
-cp .env.example .env   # optional: fill in keys (see below)
+cp .env.example .env   # optional: every key is empty-safe
 ```
 
-## Run
-
-The app uses native modules that are not all in Expo Go (Sentry, fonts plugin, etc.), so use a
-**development build**:
+The app uses native modules that are not in Expo Go, so use a development build:
 
 ```bash
-npx expo run:ios                 # builds & launches on the iOS Simulator
-npx expo run:ios --device        # builds & installs on a USB-connected iPhone
-npx expo start                   # starts Metro for an already-installed dev build
+npx expo run:ios            # build and launch on the iOS Simulator
+npx expo run:ios --device   # build and install on a USB-connected iPhone
+npx expo start              # Metro only, for an already-installed dev build
 ```
 
-## Test & quality checks
+### Environment variables
 
-```bash
-npm run typecheck        # tsc --noEmit
-npm run lint             # ESLint + Prettier, zero warnings allowed
-npm test                 # Jest (engine, state, analytics, i18n, words)
-npm run test:coverage    # coverage report; src/engine must stay > 90%
-npm run validate:words   # word bank validation (he + en)
-npm run check:i18n       # he/en translation key parity + used-key scan
-npm run verify           # all of the above
-npx expo-doctor          # dependency / config health (if the newest release crashes with
-                         # "Cannot find module '@expo/env'", run npx expo-doctor@1.21.6)
-npx expo export --platform ios   # proves the production JS bundle compiles
-```
-
-## Environment variables
-
-Copy `.env.example` to `.env`. Every key is optional — the app runs normally (no-op analytics
-and crash reporting) when they are empty.
+All keys are optional. With empty values the app runs normally, with no-op analytics and crash reporting.
 
 | Variable | Purpose |
 | --- | --- |
 | `EXPO_PUBLIC_SENTRY_DSN` | Sentry crash reporting DSN |
 | `EXPO_PUBLIC_POSTHOG_KEY` | PostHog project API key |
-| `EXPO_PUBLIC_POSTHOG_HOST` | PostHog host (our project is EU: `https://eu.i.posthog.com`) |
-| `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT` | Source-map upload during EAS builds (set as EAS environment variables, not in `.env`) |
+| `EXPO_PUBLIC_POSTHOG_HOST` | PostHog host (EU: `https://eu.i.posthog.com`) |
+| `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT` | Source-map upload on EAS builds (set as EAS environment variables, not in `.env`) |
 
-For EAS builds, set the `EXPO_PUBLIC_*` values as EAS environment variables:
+### Tests and quality checks
 
 ```bash
-npx eas-cli@latest env:create --name EXPO_PUBLIC_SENTRY_DSN --value "<dsn>" --environment production --visibility plaintext
+npm run verify           # typecheck + lint + tests + word-bank and i18n validation
+npm test                 # Jest (engine, state, analytics, i18n, words)
+npm run test:coverage    # src/engine must stay above 90% coverage
+npm run validate:words   # word bank validation (he + en)
+npm run check:i18n       # he/en key parity + used-key scan
 ```
 
-## Build with EAS
+### Building with EAS
 
 ```bash
-npx eas-cli@latest login
-npx eas-cli@latest init                                   # links the project, sets projectId
 npx eas-cli@latest build --platform ios --profile development   # dev build for your iPhone
-npx eas-cli@latest build --platform ios --profile preview       # internal test build
 npx eas-cli@latest build --platform ios --profile production    # App Store build
-npx eas-cli@latest submit --platform ios                         # upload to App Store Connect / TestFlight
+npx eas-cli@latest submit --platform ios                        # upload to App Store Connect
 ```
 
-See [store/RELEASE_CHECKLIST.md](store/RELEASE_CHECKLIST.md) for the full beginner-friendly path
-from first build to App Store review.
+The full path from first build to review is in [store/RELEASE_CHECKLIST.md](store/RELEASE_CHECKLIST.md).
 
-## Project layout
+## What I learned / engineering decisions
 
-```
-src/app/            expo-router screens
-src/components/     UI components (ClassifiedCard, Stamp, HoldToRevealButton, …)
-src/engine/         pure TypeScript game engine (fully unit tested)
-src/state/          Zustand stores (persisted with AsyncStorage)
-src/words/          word banks he.json / en.json + validate.ts
-src/i18n/           i18next setup, RTL handling, locales
-src/analytics/      typed analytics (PostHog), Sentry, diagnostics log
-src/entitlements/   feature flags for a future "Pro" tier (all unlocked)
-scripts/            asset generation, i18n checks, screenshots
-store/              App Store metadata, privacy policy, privacy labels, checklist
-```
+- **A pure engine behind a React UI.** All rules (spy count, role assignment, word picking, guess matching, scoring) live in `src/engine` with a seedable RNG, so every round is reproducible in tests. Coverage of that folder is enforced at 90% in the Jest config.
+- **One scoring config.** Points live in a single object ([`src/engine/scoringConfig.ts`](src/engine/scoringConfig.ts)), so tuning the game does not mean hunting through the code.
+- **RTL as a first-class feature.** Styles use logical props only (`marginStart`, `paddingEnd`), directional icons flip, and interpolated values are wrapped in Unicode bidi isolates so Latin player names never scramble punctuation in Hebrew sentences. A direction change triggers a controlled app reload.
+- **Hidden information must be hard to leak.** Roles are never persisted, a card can be revealed only once, and the reveal index can never go back. The reveal triggers on release, so the pressable is never unmounted under the player's finger.
+- **Privacy by design.** Analytics are opt-in and go through a typed event schema that only allows numbers, booleans and closed enums, so free text such as player names cannot be sent by accident. Tests cover the consent gap and every call site.
+- **Automated content checks.** Scripts validate the word banks and that Hebrew and English translation keys match, which catches missing strings before a release.
 
-## Troubleshooting
+## Contributing and license
 
-- **`pod install` fails with a Unicode / `unicode_normalize` error** — CocoaPods needs a UTF-8
-  locale: `export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8` (add it to `~/.zshrc`), then rerun
-  `npx expo run:ios`.
-- **Language switch didn't flip the layout in a dev build** — RTL changes need a native restart;
-  in production the app restarts itself via `expo-updates`. In development, kill and relaunch.
-
-## Changing game rules
-
-Scoring lives in [`src/engine/scoringConfig.ts`](src/engine/scoringConfig.ts). Spy-count rules
-are in `src/engine/spies.ts`. Both are covered by unit tests — update them together.
+This is a personal portfolio project and is not accepting contributions. No license is granted for reuse of the code, word banks or assets. All rights reserved.

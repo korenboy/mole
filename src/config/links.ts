@@ -5,3 +5,6 @@ export const supportMailto = (subject: string): string =>
 export const REVIEW_PROMPTED_KEY = 'mole.review.prompted';
 /** Persisted count of completed rounds across sessions (drives the one-time review prompt). */
 export const REVIEW_ROUNDS_KEY = 'mole.review.rounds';
+
+/** AsyncStorage flag: the one-time "3+ players, one phone" hint has been shown. */
+export const FIRST_LAUNCH_HINT_KEY = 'mole.firstLaunchHintShown';

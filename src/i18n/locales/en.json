@@ -67,6 +67,9 @@
     }
   },
   "home": {
+    "hintMessage": "You need 3+ players and one phone that gets passed around.",
+    "hintTitle": "Before you start",
+    "hintOk": "Got it",
     "tagline": "Find the mole among you",
     "newGame": "New game",
     "howTo": "How to play",

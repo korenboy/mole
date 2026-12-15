@@ -54,6 +54,8 @@ export const EVENT_SCHEMA = {
 
   // Home & setup
   home_new_game: {},
+  /** One-time "3+ players, one phone" hint shown before the first setup screen. */
+  first_launch_hint_shown: {},
   setup_started: {},
   setup_players_count_changed: { count: num },
   setup_saved_name_used: {},

@@ -22,7 +22,7 @@ import {
   useToast,
 } from '@/components';
 import { LANGUAGE_NATIVE_NAME } from '@/config/languages';
-import { PRIVACY_URL, supportMailto } from '@/config/links';
+import { PRIVACY_URL, SUPPORT_EMAIL, supportMailto } from '@/config/links';
 import type { Lang } from '@/engine';
 import { changeLanguage } from '@/i18n/language';
 import { reloadForDirection } from '@/i18n/rtl';
@@ -41,6 +41,22 @@ export default function Settings() {
   const [manualRestart, setManualRestart] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const [showToast, toast] = useToast();
+
+  /** Opens the mail app; if none can handle mailto:, copies the address and tells the user. */
+  const contactSupport = async (appVersion: string) => {
+    try {
+      const url = supportMailto(t('settings.supportSubject', { version: appVersion }));
+      // No canOpenURL pre-check: on iOS it needs a LSApplicationQueriesSchemes entry. openURL rejects when nothing handles mailto:.
+      await Linking.openURL(url);
+    } catch {
+      try {
+        await Clipboard.setStringAsync(SUPPORT_EMAIL);
+        showToast(t('settings.supportCopied'));
+      } catch {
+        // Nothing more we can do; the address is also in the store listing.
+      }
+    }
+  };
   const anonId = getAnonymousId();
 
   const version = Application.nativeApplicationVersion ?? Constants.expoConfig?.version ?? '1.0.0';
@@ -170,7 +186,7 @@ export default function Settings() {
             showChevron
             onPress={() => {
               press('support_email');
-              void Linking.openURL(supportMailto(t('settings.supportSubject', { version })));
+              void contactSupport(version);
             }}
           />
           <ListRow

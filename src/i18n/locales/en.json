@@ -277,6 +277,7 @@
     "madeBy": "Made by Koren Apps",
     "anonId": "Anonymous ID: {{id}}",
     "anonIdCopied": "Copied",
+    "supportCopied": "No mail app found. Support address copied to clipboard.",
     "anonIdHint": "Tap to copy. Include it if you ask us to delete your analytics data.",
     "reset": "Reset all data",
     "resetTitle": "Reset all data?",

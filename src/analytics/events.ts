@@ -109,7 +109,7 @@ export const EVENT_SCHEMA = {
     source: en(['next_round', 'change_settings']),
   },
   /** Game left before the results screen (only detectable when the store is reset mid-game). */
-  game_abandoned: { step_name: en(['reveal', 'discussion', 'vote', 'last_chance']) },
+  game_abandoned: { step_name: en(['reveal', 'discussion', 'vote', 'last_chance']), players: num },
   scoreboard_viewed: { round_number: num },
   next_round_clicked: { round_number: num },
   change_settings_clicked: { round_number: num },

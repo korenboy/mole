@@ -44,7 +44,7 @@ describe('session analytics', () => {
     g().startGame(mk());
     g().endGame();
     expect(evm.gameAbandoned).toHaveBeenCalledTimes(1);
-    expect(evm.gameAbandoned).toHaveBeenCalledWith({ step_name: 'reveal' });
+    expect(evm.gameAbandoned).toHaveBeenCalledWith({ step_name: 'reveal', players: 4 });
     expect(evm.gameEnded).not.toHaveBeenCalled();
   });
 

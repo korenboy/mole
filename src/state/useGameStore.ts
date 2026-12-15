@@ -128,9 +128,9 @@ const ABANDON_STEPS = ['reveal', 'discussion', 'vote', 'last_chance'] as const;
 const isAbandonPhase = (phase: GamePhase): boolean => ABANDON_STEPS.some((s) => s === phase);
 
 /** Fires game_abandoned if a game is cut off before the results screen. */
-function reportAbandon(phase: GamePhase): void {
+function reportAbandon(phase: GamePhase, players: number): void {
   const step = ABANDON_STEPS.find((s) => s === phase);
-  if (step) safe(() => ev.gameAbandoned({ step_name: step }));
+  if (step) safe(() => ev.gameAbandoned({ step_name: step, players }));
 }
 
 function secondsSince(t: number | null, now: number): number {
@@ -274,13 +274,14 @@ export const useGameStore = create<GameState>()((set, get) => {
       const settings: GameSettings = { ...input, playerNames: names };
       const now = Date.now();
       const previousPhase = get().phase;
+      const previousPlayers = get().settings?.playerNames.length ?? 0;
       const res = beginRound(settings, 1, now, {
         sessionScores: names.map(() => 0),
         roundsPlayed: 0,
         gameStartedAt: now,
       });
       if (!res.ok) return res;
-      reportAbandon(previousPhase); // a game still in progress was replaced
+      reportAbandon(previousPhase, previousPlayers); // a game still in progress was replaced
       usePlayersStore.getState().rememberNames(opts?.rememberNames ?? names);
       gameIndexInSession += 1;
       safe(() =>
@@ -426,10 +427,10 @@ export const useGameStore = create<GameState>()((set, get) => {
     },
 
     endGame: (opts) => {
-      const { gameStartedAt, roundsPlayed, phase } = get();
+      const { gameStartedAt, roundsPlayed, phase, settings } = get();
       if (opts?.report !== false) {
         // Mutually exclusive: a game cut off before results is abandoned, not "ended".
-        if (isAbandonPhase(phase)) reportAbandon(phase);
+        if (isAbandonPhase(phase)) reportAbandon(phase, settings?.playerNames.length ?? 0);
         else if (phase !== 'idle') {
           safe(() =>
             ev.gameEnded({

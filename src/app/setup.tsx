@@ -11,6 +11,7 @@ import {
   Chip,
   ConfirmDialog,
   Header,
+  Icon,
   NameInput,
   Screen,
   SectionTitle,
@@ -186,6 +187,13 @@ export default function Setup() {
         }
       >
         <Header title={t('setup.title')} />
+        <Button
+          label={t('setup.howTo')}
+          variant="ghost"
+          analyticsId="how_to_play"
+          icon={<Icon name="question" size={20} />}
+          onPress={() => router.push('/howto?source=setup')}
+        />
 
         <View style={styles.section}>
           <SectionTitle title={t('setup.players.title')} />

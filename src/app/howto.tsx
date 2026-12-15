@@ -10,7 +10,7 @@ export default function HowTo() {
   const { source } = useLocalSearchParams<{ source?: string }>();
 
   useEffect(() => {
-    ev.howtoOpened({ source: source === 'settings' ? 'settings' : 'home' });
+    ev.howtoOpened({ source: source === 'settings' || source === 'setup' ? source : 'home' });
   }, [source]);
 
   return (

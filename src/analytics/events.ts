@@ -50,7 +50,7 @@ export const EVENT_SCHEMA = {
   onboarding_completed: { duration_s: num },
   onboarding_skipped: { slide_index: num },
   language_selected: { language: lang, source: en(['onboarding', 'settings']) },
-  howto_opened: { source: en(['home', 'settings', 'onboarding']) },
+  howto_opened: { source: en(['home', 'settings', 'onboarding', 'setup']) },
 
   // Home & setup
   home_new_game: {},

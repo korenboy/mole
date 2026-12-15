@@ -75,6 +75,7 @@
   },
   "setup": {
     "title": "New game",
+    "howTo": "How to play",
     "players": {
       "title": "Players",
       "count": "Number of players",

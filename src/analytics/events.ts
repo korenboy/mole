@@ -130,7 +130,7 @@ export const EVENT_SCHEMA = {
   // Health
   error_shown: {
     screen: en(SCREEN_NAMES),
-    code: en(['render_error', 'word_bank_empty', 'storage', 'reload_failed', 'unknown']),
+    code: en(['render_error', 'word_bank_empty', 'storage', 'reload_failed', 'mailto_failed', 'unknown']),
   },
   word_bank_empty_warning: { available_words: num, categories_count: num },
   storage_error: {

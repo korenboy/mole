@@ -49,6 +49,7 @@ export default function Settings() {
       // No canOpenURL pre-check: on iOS it needs a LSApplicationQueriesSchemes entry. openURL rejects when nothing handles mailto:.
       await Linking.openURL(url);
     } catch {
+      ev.errorShown({ screen: 'settings', code: 'mailto_failed' });
       try {
         await Clipboard.setStringAsync(SUPPORT_EMAIL);
         showToast(t('settings.supportCopied'));

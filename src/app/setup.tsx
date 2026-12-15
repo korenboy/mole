@@ -134,7 +134,7 @@ export default function Setup() {
 
   const namedCount = names.slice(0, playerCount).filter((n) => n.trim()).length;
   // Friendly, non-blocking nudge: fewer than MIN_PLAYERS real names typed (blanks become "Player N").
-  const needMoreNames = playerCount < MIN_PLAYERS || namedCount < MIN_PLAYERS;
+  const needMoreNames = namedCount < MIN_PLAYERS;
 
   const reason =
     effectiveCategories.length === 0
@@ -182,7 +182,7 @@ export default function Setup() {
               </AppText>
             ) : needMoreNames ? (
               <AppText variant="caption" color="muted" center>
-                {t('setup.needPlayers', { min: MIN_PLAYERS, count: namedCount })}
+                {t('setup.needPlayers', { min: MIN_PLAYERS, named: namedCount })}
               </AppText>
             ) : null}
             <Button

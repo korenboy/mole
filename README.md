@@ -8,17 +8,14 @@ Everyone except the spy(s) sees a secret word. The group discusses and votes on 
 
 ## Screenshots
 
-<!-- TODO: add screenshots to docs/screenshots/ (see docs/screenshots/README.md), then uncomment:
-<p>
-  <img src="docs/screenshots/home.png" width="180" alt="Home" />
-  <img src="docs/screenshots/setup.png" width="180" alt="Setup" />
-  <img src="docs/screenshots/reveal.png" width="180" alt="Hold to reveal" />
-  <img src="docs/screenshots/vote.png" width="180" alt="Vote" />
-  <img src="docs/screenshots/result-he.png" width="180" alt="Result (Hebrew, RTL)" />
-</p>
--->
-
-_Screenshots coming soon._
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/home.png" width="200" alt="Home" /><br /><sub>Home</sub></td>
+    <td align="center"><img src="docs/screenshots/reveal.png" width="200" alt="Secret card" /><br /><sub>Secret card</sub></td>
+    <td align="center"><img src="docs/screenshots/vote.png" width="200" alt="Voting" /><br /><sub>Vote</sub></td>
+    <td align="center"><img src="docs/screenshots/result-he.png" width="200" alt="Scoreboard in Hebrew (RTL)" /><br /><sub>Hebrew (RTL)</sub></td>
+  </tr>
+</table>
 
 ## Features
 

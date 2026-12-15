@@ -55,3 +55,9 @@ build
 
 # generated store screenshots
 store/screenshots/
+
+# local AI-workflow files (kept locally, not tracked)
+BACKLOG.md
+PROMPT.md
+PROGRESS.md
+.claude/

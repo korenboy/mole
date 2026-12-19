@@ -50,10 +50,12 @@ export const EVENT_SCHEMA = {
   onboarding_completed: { duration_s: num },
   onboarding_skipped: { slide_index: num },
   language_selected: { language: lang, source: en(['onboarding', 'settings']) },
-  howto_opened: { source: en(['home', 'settings', 'onboarding']) },
+  howto_opened: { source: en(['home', 'settings', 'onboarding', 'setup']) },
 
   // Home & setup
   home_new_game: {},
+  /** One-time "3+ players, one phone" hint shown before the first setup screen. */
+  first_launch_hint_shown: {},
   setup_started: {},
   setup_players_count_changed: { count: num },
   setup_saved_name_used: {},
@@ -107,7 +109,7 @@ export const EVENT_SCHEMA = {
     source: en(['next_round', 'change_settings']),
   },
   /** Game left before the results screen (only detectable when the store is reset mid-game). */
-  game_abandoned: { step_name: en(['reveal', 'discussion', 'vote', 'last_chance']) },
+  game_abandoned: { step_name: en(['reveal', 'discussion', 'vote', 'last_chance']), players: num },
   scoreboard_viewed: { round_number: num },
   next_round_clicked: { round_number: num },
   change_settings_clicked: { round_number: num },
@@ -128,7 +130,7 @@ export const EVENT_SCHEMA = {
   // Health
   error_shown: {
     screen: en(SCREEN_NAMES),
-    code: en(['render_error', 'word_bank_empty', 'storage', 'reload_failed', 'unknown']),
+    code: en(['render_error', 'word_bank_empty', 'storage', 'reload_failed', 'mailto_failed', 'unknown']),
   },
   word_bank_empty_warning: { available_words: num, categories_count: num },
   storage_error: {

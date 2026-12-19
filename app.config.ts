@@ -17,7 +17,7 @@ export default ({ config }: { config: ExpoConfig }): ExpoConfig => ({
   slug: 'mole',
   owner: 'kokoboy',
   scheme: 'mole',
-  version: '1.0.2',
+  version: '1.0.3',
   orientation: 'portrait',
   userInterfaceStyle: 'dark',
   backgroundColor: BG,

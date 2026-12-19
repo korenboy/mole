@@ -15,7 +15,8 @@ Source of truth: `src/analytics/events.ts` (`EVENT_SCHEMA`). Helpers: `ev.<camel
 | `onboarding_completed` | See event name; fired by the owning screen/flow | duration_s | UI / state layer |
 | `onboarding_skipped` | See event name; fired by the owning screen/flow | slide_index | UI / state layer |
 | `language_selected` | See event name; fired by the owning screen/flow | language, source | UI / state layer |
-| `howto_opened` | See event name; fired by the owning screen/flow | source | UI / state layer |
+| `howto_opened` | How-to screen opened; source = home, settings or setup | source | UI / state layer |
+| `first_launch_hint_shown` | One-time "3+ players, one phone" dialog before the first setup (flag in AsyncStorage `mole.firstLaunchHintShown`, written when shown) | - | home |
 | `home_new_game` | See event name; fired by the owning screen/flow | - | UI / state layer |
 | `setup_started` | See event name; fired by the owning screen/flow | - | UI / state layer |
 | `setup_players_count_changed` | See event name; fired by the owning screen/flow | count | UI / state layer |
@@ -43,7 +44,7 @@ Source of truth: `src/analytics/events.ts` (`EVENT_SCHEMA`). Helpers: `ev.<camel
 | `spy_guess_submitted` | See event name; fired by the owning screen/flow | correct, method | UI / state layer |
 | `round_completed` | Round outcome known | outcome, duration_s, round_number, players, spies, language, game_index_in_session (games started since app open: in memory, resets on cold start, counts games not rounds) | UI / state layer |
 | `play_again_tapped` | Scoreboard "next round" (only once the round started) or "change settings"; `source` = next_round or change_settings. Same tap as `next_round_clicked` / `change_settings_clicked`: use one per report | game_index_in_session, language, source | UI / state layer |
-| `game_abandoned` | `step_name` = reveal, discussion, vote or last_chance. Fires only when a new game replaces one in progress or `endGame()` is called mid-round without `report: false` (never on data reset). Closing the app is not detected. Mutually exclusive with `game_ended` | step_name | UI / state layer |
+| `game_abandoned` | `step_name` = reveal, discussion, vote or last_chance. Fires only when a new game replaces one in progress or `endGame()` is called mid-round without `report: false` (never on data reset). Closing the app is not detected. Mutually exclusive with `game_ended` | step_name, players | UI / state layer |
 | `scoreboard_viewed` | See event name; fired by the owning screen/flow | round_number | UI / state layer |
 | `next_round_clicked` | See event name; fired by the owning screen/flow | round_number | UI / state layer |
 | `change_settings_clicked` | See event name; fired by the owning screen/flow | round_number | UI / state layer |
@@ -55,7 +56,7 @@ Source of truth: `src/analytics/events.ts` (`EVENT_SCHEMA`). Helpers: `ev.<camel
 | `review_prompt_shown` | See event name; fired by the owning screen/flow | source | UI / state layer |
 | `screen_viewed` | Route change (root layout) | screen | analytics hooks |
 | `button_pressed` | Primary buttons | button, screen | UI / state layer |
-| `error_shown` | ScreenBoundary/AppErrorBoundary or UI error | screen, code | error boundaries |
+| `error_shown` | ScreenBoundary/AppErrorBoundary or UI error (code includes `mailto_failed` when no mail app opens) | screen, code | error boundaries |
 | `word_bank_empty_warning` | See event name; fired by the owning screen/flow | available_words, categories_count | UI / state layer |
 | `storage_error` | See event name; fired by the owning screen/flow | operation, store | UI / state layer |
 | `i18n_missing_key` | See event name; fired by the owning screen/flow | key, language | UI / state layer |
